@@ -26,7 +26,7 @@ audio:
 
 brand:
   bumper_enabled: true
-  bumper_frames: 90
+  bumper_frames: 45
   bumper_video_9x16: assets/brand/kcdt_bumper_9x16.mp4
   bumper_video_16x9: assets/brand/kcdt_bumper_16x9.mp4
   bumper_sting: assets/brand/kcdt_bumper_sting.wav
@@ -45,8 +45,8 @@ pipeline:
 editorial_rules: editorial-rules.md
 
 publish:
-  hashtags_max: 5
+  hashtags_max: 4
   forbidden_hashtags:
     - "#fyp"
     - "#foryou"
-  description_template: "80-100 char hook + keywords first, 3-5 relevant hashtags, comment/follow CTA"
+  description_template: "50-80 char Search SEO hook + 1-2 line core twist + 3-second visceral CTA + 3-4 niche hashtags (200-350 chars total)"

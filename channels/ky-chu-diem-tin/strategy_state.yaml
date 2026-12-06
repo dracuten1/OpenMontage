@@ -1,0 +1,221 @@
+schema: openmontage.channel-strategy-state
+version: 1
+channel: ky-chu-diem-tin
+tiktok_handle: "@kychudiemtin"
+chrome_profile_alias: nguyenleminhtuyen99
+
+governance:
+  auto_promote_rules: true
+  min_sample_size: 5
+  min_video_age_hours: 72
+  outlier_strip_count: 1
+  apply_median_multiplier: 1.5
+  reject_median_multiplier: 0.8
+  min_consistency_hit_rate: 0.60
+  min_comment_per_1k: 1.0
+  min_on_topic_comment_ratio: 0.50
+  min_tier2_pass_ratio: 0.60
+  max_production_cost_multiplier: 1.5
+
+baseline:
+  updated_at: "2026-12-06T12:42:00+07:00"
+  mature_video_count: 9
+  median_views: 465
+  p75_views: 640
+  median_comment_per_1k: 1.56
+  median_like_rate: 0.014
+  median_save_share_per_1k: 4.25
+  median_avg_watch_time_s: 24.55
+  median_new_followers_per_1k: 0.0
+
+active_rules:
+  - rule_id: rule-prioritize-single-deep-dive
+    change_id: CHG-20261206-01
+    experiment_id: exp-single-vs-digest
+    directive: "Mỗi tập làm ĐÚNG 1 chủ đề chuyên sâu (single_deep_dive) theo góc chạm trực tiếp túi tiền/rủi ro/bất công của người Việt. Thời lượng ngọt 65–95s (11–15 cảnh ngắn, mỗi cảnh 4–8s, bắt buộc có cú Re-hook ở giây 20–25); chủ đề quá dày phải tách Phần 1 + Phần 2 thay vì nhồi 130–160s."
+    promoted_at: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "TikTok Studio audit 2026-12-06: 121–163s / 7-scene (~20s/scene) episodes stalled at 302–1,040 views with 1.4%–4.1% full watch & 0:01–0:02 cliff vs 113.7s / 10-scene TV-02 at 35K views (7.5% full watch)."
+    report_path: null
+    status: active
+  - rule_id: rule-motion-hook-cover-v3
+    change_id: CHG-20261206-02
+    experiment_id: exp-motion-cover-65-90s-vs-legacy
+    directive: "S01 (0–3.5s) tối đa 15 từ và 0–1 con số làm tròn; ưu tiên nền chuyển động sáng/tương phản cao từ Google Flow (Omni 1.2 Flash 4–6s, hành động từ frame 1, mediaBackdrop scrimStyle='bright-cinema', crop watermark scale 1.16–1.24) hoặc Gemini Video / Blender 3D / ảnh báo chí thật cutout; chỉ hiện 1 Headline 3–5 từ + tối đa 1 số mỏ neo. CẤM bìa đen 3 hộp KPI và BỎ HOÀN TOÀN nhãn MINH HỌA AI / <AiBadge />."
+    promoted_at: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "TikTok Studio 2026-12-06: all pitch-black 3-box KPI covers stamped MINH HỌA AI suffered peak drop-off at 0:01–0:02 and 11.5%–21.8% avg watch."
+    report_path: null
+    status: active
+  - rule_id: rule-visceral-3s-cta
+    change_id: CHG-20261206-03
+    experiment_id: exp-visceral-3s-vs-policy-exam-cta
+    directive: "Kết video bằng CTA phản xạ 3 giây (trải nghiệm bản thân, chọn phe 1 hay 2 gắn tiền/lợi ích thật, hoặc cảnh báo 'Gửi ngay cho người thân...' kéo DM Share) + tự ghim 1 Pinned Comment mồi ngay khi đăng; caption gọn 200–350 ký tự (từ khóa Search SEO trong 50 ký tự đầu, 3–4 hashtag). CẤM câu hỏi dài kiểu bài thi hành chính."
+    promoted_at: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "TikTok Studio 2026-12-06: formal policy-exam open_tension CTAs generated only 4 comments total across 8 consecutive episodes (6/8 had 0 comments) and 0 shares in 7 days."
+    report_path: null
+    status: active
+  - rule_id: rule-clean-visual-and-tts-v3
+    change_id: CHG-20261206-04
+    experiment_id: exp-motion-cover-65-90s-vs-legacy
+    directive: "Mỗi cảnh giữ <=25–35 từ hiển thị (tối đa 2 khối, visual beat mỗi 2–3.5s, <=2 con số/10s), tận dụng nhân vật host (assets/characters/) hoặc 3D/B-roll chuyển động thay tường chữ; bỏ phiên âm gượng gạo trong provider_text, chèn nghỉ 0.35s trước cú twist và chia BGM 3 hồi."
+    promoted_at: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "Episode forensics 2026-12-06: 80–115 word stacked card walls, 3.4–4.6 numbers/10s, unused host sprites, and mechanical TTS transliterations ('Việt-nam E-lai', 'I-gờ-rúp', 'p-pồ') drove severe early swipe-away."
+    report_path: null
+    status: active
+
+active_experiments:
+  - id: exp-single-vs-digest
+    rule_id: rule-prioritize-single-deep-dive
+    hypothesis: "Single-topic deep dives outperform multi-topic digests (3-5 news) on outlier-stripped median views & comment rate."
+    directive: "Ưu tiên tuyến 1 chủ đề chuyên sâu (single_deep_dive) khi có sự kiện lớn có diễn biến đảo chiều hoặc tác động trực tiếp người Việt; giảm tỷ trọng điểm tin ghép 4-5 tin."
+    target_cohort:
+      format_type: single_deep_dive
+    control_cohort:
+      format_type: multi_news_digest
+    repeatable_weekly: true
+    production_cost_multiplier: 1.0
+    status: promoted
+  - id: exp-tension-vs-ab-cta
+    rule_id: rule-open-tension-cta
+    hypothesis: "Stakeholder tension/accountability CTAs generate higher on-topic comment rate than binary A/B quiz CTAs."
+    directive: "Kết video bằng câu hỏi mở về tính khả thi, trách nhiệm hoặc hệ quả sát sườn với người Việt (open_tension) thay vì ép chọn A/B máy móc."
+    target_cohort:
+      cta_type: open_tension
+    control_cohort:
+      cta_type: ab_choice
+    repeatable_weekly: true
+    production_cost_multiplier: 1.0
+    status: reverted
+  - id: exp-motion-cover-65-90s-vs-legacy
+    rule_id: rule-motion-hook-cover-v3
+    hypothesis: "65–95s fast-paced deep dives with bright Google Flow/motion S01 hooks (<=15 words, no AI badge, no 3-box dark KPI cover) and 3-second visceral CTAs lift full-watch >=15%, avg-watch >=45%, and comments >=8/1K over legacy 130s+ dark-cover episodes."
+    directive: "Thử nghiệm format v3.0 (65–95s, S01 chuyển động sáng <=15 từ, bỏ MINH HỌA AI, visual beat 2–3.5s, CTA 3 giây + Pinned Comment)."
+    target_cohort:
+      format_type: single_deep_dive_v3
+      cta_type: visceral_3s
+    control_cohort:
+      format_type: single_deep_dive
+    repeatable_weekly: true
+    production_cost_multiplier: 1.05
+    status: collecting
+  - id: exp-host-2d-vs-pure-motion
+    rule_id: rule-clean-visual-and-tts-v3
+    hypothesis: "Adding 2D host character sprites (assets/characters/) for reactions/re-hooks increases 5s retention and profile visits over pure faceless motion graphics."
+    directive: "So sánh tập có nhân vật host 2D ở S01/re-hook/CTA với tập motion graphic + Flow/3D thuần."
+    target_cohort:
+      visual_mode: host_2d_hybrid
+    control_cohort:
+      visual_mode: pure_motion
+    repeatable_weekly: true
+    production_cost_multiplier: 1.0
+    status: collecting
+  - id: exp-infra-tech-vs-pure-macro
+    rule_id: rule-prioritize-infra-geopolitics-over-pure-macro
+    hypothesis: "Infrastructure/geopolitics deep dives with Vietnamese taxpayer/life stakes outperform pure macro finance reports on median views and comment rate."
+    directive: "Ưu tiên đề tài hạ tầng/địa chính trị chạm trực tiếp đời sống và tiền thuế người Việt thay cho các tin vĩ mô thuần túy thiếu yếu tố đảo chiều."
+    target_cohort:
+      topic_pillar: infrastructure_geopolitics
+    control_cohort:
+      topic_pillar: macro_finance_gold
+    repeatable_weekly: true
+    production_cost_multiplier: 1.0
+    status: collecting
+  - id: exp-tech-consumer-vs-pure-macro
+    rule_id: rule-prioritize-tech-consumer-over-pure-macro
+    hypothesis: "Tech/consumer deep dives tied to daily-used entities outperform pure macro finance reports on median views and comment rate."
+    directive: "Ưu tiên đề tài công nghệ/tiêu dùng gắn với thực thể khán giả dùng hằng ngày (Outlook/ChatGPT/Claude, xe cộ, ngân hàng, việc làm) thay cho các tin vĩ mô khô khan thiếu cú đảo chiều."
+    target_cohort:
+      topic_pillar: tech_ai_industry
+    control_cohort:
+      topic_pillar: macro_finance_gold
+    repeatable_weekly: true
+    production_cost_multiplier: 1.0
+    status: collecting
+
+reverted_rule_ids:
+  - rule-open-tension-cta
+
+rule_changelog:
+  - change_id: CHG-20261128-01
+    rule_id: rule-prioritize-single-deep-dive
+    experiment_id: exp-single-vs-digest
+    action: promote
+    status: active
+    timestamp: "2026-11-28T18:05:00+07:00"
+    evidence_summary: "TikTok Studio @kychudiemtin 2026-11-28: TV-02 33K views / 47 comments; tech/consumer single-topic 1.8K–4.3K views vs multi-news digest 176–907 views."
+    directive: "Mỗi tập chỉ làm ĐÚNG 1 chủ đề chuyên sâu (single_deep_dive) với Hook Nghịch lý/Đảo chiều + thực thể quen thuộc; cấm ghép 3–5 tin rời rạc."
+    report_path: null
+    backup_path: null
+    reverted_at: null
+    revert_reason: null
+  - change_id: CHG-20261128-02
+    rule_id: rule-open-tension-cta
+    experiment_id: exp-tension-vs-ab-cta
+    action: promote
+    status: reverted
+    timestamp: "2026-11-28T18:05:00+07:00"
+    evidence_summary: "TikTok Studio @kychudiemtin 2026-11-28: TV-02 open_tension CTA generated 47 on-topic comments vs low natural debate on binary A/B prompt."
+    directive: "Kết video và caption bằng câu hỏi mở va chạm quan điểm (open_tension) thay cho mẫu chọn A hay B máy móc."
+    report_path: null
+    backup_path: null
+    reverted_at: "2026-12-06T12:55:00+07:00"
+    revert_reason: "Live TikTok Studio audit 2026-12-06: formal policy-exam open_tension CTAs produced only 4 total comments across 8 consecutive episodes (6/8 at 0 comments) and 0 shares in 7 days. Replaced by rule-visceral-3s-cta."
+  - change_id: CHG-20261206-01
+    rule_id: rule-prioritize-single-deep-dive
+    experiment_id: exp-single-vs-digest
+    action: update
+    status: active
+    timestamp: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "TikTok Studio 2026-12-06: 121–163s / 7-scene (~20s/scene) episodes stalled at 1.4%–4.1% full watch & 302–1,040 views."
+    directive: "Siết sweet spot 65–95s (11–15 cảnh ngắn @ 4–8s/cảnh), re-hook bắt buộc ở giây 20–25, góc chạm trực tiếp túi tiền/rủi ro người Việt."
+    report_path: null
+    backup_path: null
+    reverted_at: null
+    revert_reason: null
+  - change_id: CHG-20261206-02
+    rule_id: rule-motion-hook-cover-v3
+    experiment_id: exp-motion-cover-65-90s-vs-legacy
+    action: promote
+    status: active
+    timestamp: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "TikTok Studio 2026-12-06: pitch-black 3-box KPI covers with MINH HỌA AI peaked drop-off at 0:01–0:02 on all audited recent videos."
+    directive: "S01 (0–3.5s) <=15 từ & 0–1 số trên nền chuyển động sáng (ưu tiên Google Flow / Gemini Video / 3D / ảnh thật cutout); cấm bìa đen 3 hộp KPI & bỏ hoàn toàn MINH HỌA AI / <AiBadge />."
+    report_path: null
+    backup_path: null
+    reverted_at: null
+    revert_reason: null
+  - change_id: CHG-20261206-03
+    rule_id: rule-visceral-3s-cta
+    experiment_id: exp-visceral-3s-vs-policy-exam-cta
+    action: promote
+    status: active
+    timestamp: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "TikTok Studio 2026-12-06: policy-exam CTAs produced 0–2 comments per video and 0 shares in 7 days; long captions diluted Search SEO."
+    directive: "CTA phản xạ 3 giây (trải nghiệm/chọn phe tiền thật/cảnh báo share người thân) + Pinned Comment mồi + caption SEO gọn 200–350 ký tự."
+    report_path: null
+    backup_path: null
+    reverted_at: null
+    revert_reason: null
+  - change_id: CHG-20261206-04
+    rule_id: rule-clean-visual-and-tts-v3
+    experiment_id: exp-motion-cover-65-90s-vs-legacy
+    action: promote
+    status: active
+    timestamp: "2026-12-06T12:55:00+07:00"
+    evidence_summary: "Local forensic audit 2026-12-06: 80–115 word card walls, 3.4–4.6 numbers/10s, unused host sprites, and mechanical TTS phoneticizations degraded retention."
+    directive: "<=25–35 từ hiển thị/cảnh, visual beat 2–3.5s, <=2 số/10s, tận dụng host 2D hoặc 3D/B-roll, bỏ phiên âm gượng gạo, nghỉ 0.35s trước twist & BGM 3 hồi."
+    report_path: null
+    backup_path: null
+    reverted_at: null
+    revert_reason: null
+
+pending_proposals: []
+
+comment_topic_backlog:
+  - topic: "Thầu phụ, thiết bị Trung Quốc & cuộc đua gói thi công xây dựng phía sau gói TV-02 Đường sắt tốc độ cao Bắc Nam"
+    source_video_id: "duong-sat-toc-cao-tv02-20261123"
+    demand_signal: "47 bình luận trên tập TV-02 (33K views) tập trung nghi vấn về thầu phụ/thiết bị Trung Quốc, bài học Cát Linh–Hà Đông/Long Thành và gói thi công xây dựng phía sau gói tư vấn TV-02."
+    added_at: "2026-11-28T18:05:00+07:00"
+    status: produced
+    published_slug: "duong-sat-bac-nam-cuoc-dua-67-ty-usd-20261128"
+
+run_history: []

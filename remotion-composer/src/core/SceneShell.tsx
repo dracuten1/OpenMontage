@@ -3,6 +3,7 @@ import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   AbsoluteFill,
   Img,
+  Loop,
   OffthreadVideo,
   continueRender,
   delayRender,
@@ -14,6 +15,8 @@ import {
 import { BASE_PRESETS, useChannelTheme } from "./theme";
 
 export const HEIGHT = BASE_PRESETS["swiss-broadcast"].canvas.height;
+
+export type FullBleedScrimStyle = "dark" | "bright-cinema" | "clean";
 
 export interface BackplateConfig {
   src: string;
@@ -28,6 +31,7 @@ export interface BackplateConfig {
   mode?: "full-bleed" | "top-split" | "ambient";
   fullBleed?: boolean;
   splitHeight?: number;
+  scrimStyle?: FullBleedScrimStyle;
 }
 
 export interface MediaBackdropConfig {
@@ -36,6 +40,27 @@ export interface MediaBackdropConfig {
   top?: number;
   height?: number;
   playbackRate?: number;
+  scale?: number;
+  transformOrigin?: string;
+  brightness?: number;
+  contrast?: number;
+  loopDurationInFrames?: number;
+  scrimStyle?: FullBleedScrimStyle;
+}
+
+function fullBleedGradient(
+  scrimStyle: FullBleedScrimStyle | undefined,
+  variant: "media" | "backplate",
+): string {
+  if (scrimStyle === "bright-cinema") {
+    return "linear-gradient(180deg, rgba(11,12,14,0.62) 0%, rgba(11,12,14,0.08) 26%, rgba(11,12,14,0.12) 64%, rgba(11,12,14,0.78) 88%, rgba(11,12,14,0.92) 100%)";
+  }
+  if (scrimStyle === "clean") {
+    return "linear-gradient(180deg, rgba(11,12,14,0.42) 0%, rgba(11,12,14,0.0) 24%, rgba(11,12,14,0.0) 70%, rgba(11,12,14,0.68) 100%)";
+  }
+  return variant === "media"
+    ? "linear-gradient(180deg, rgba(11,12,14,0.88) 0%, rgba(11,12,14,0.28) 24%, rgba(11,12,14,0.34) 58%, rgba(11,12,14,0.92) 86%, rgba(11,12,14,0.98) 100%)"
+    : "linear-gradient(180deg, rgba(11,12,14,0.90) 0%, rgba(11,12,14,0.34) 22%, rgba(11,12,14,0.28) 54%, rgba(11,12,14,0.88) 78%, rgba(11,12,14,0.98) 100%)";
 }
 
 export interface SceneShellProps {
@@ -132,19 +157,12 @@ export const SceneShell: React.FC<SceneShellProps> = ({
       </AbsoluteFill>
 
       {/* Full-bleed motion video backdrop (when provided) */}
-      {mediaBackdrop ? (
-        <div
-          style={{
-            position: "absolute",
-            top: mediaBackdrop.top ?? 0,
-            left: 0,
-            width: canvasWidth,
-            height: mediaBackdrop.height ?? canvasHeight,
-            overflow: "hidden",
-            zIndex: 4,
-            pointerEvents: "none",
-          }}
-        >
+      {mediaBackdrop ? (() => {
+        const mediaFilter =
+          mediaBackdrop.brightness !== undefined || mediaBackdrop.contrast !== undefined
+            ? `brightness(${mediaBackdrop.brightness ?? 1}) contrast(${mediaBackdrop.contrast ?? 1})`
+            : undefined;
+        const videoEl = (
           <OffthreadVideo
             src={staticFile(mediaBackdrop.src)}
             muted
@@ -154,17 +172,40 @@ export const SceneShell: React.FC<SceneShellProps> = ({
               height: "100%",
               objectFit: "cover",
               opacity: mediaBackdrop.opacity ?? (isFullBleed ? 0.9 : 0.2),
+              transform: mediaBackdrop.scale ? `scale(${mediaBackdrop.scale})` : undefined,
+              transformOrigin: mediaBackdrop.transformOrigin ?? "center center",
+              filter: mediaFilter,
             }}
           />
-          <AbsoluteFill
+        );
+        return (
+          <div
             style={{
-              background: isFullBleed
-                ? "linear-gradient(180deg, rgba(11,12,14,0.88) 0%, rgba(11,12,14,0.28) 24%, rgba(11,12,14,0.34) 58%, rgba(11,12,14,0.92) 86%, rgba(11,12,14,0.98) 100%)"
-                : `linear-gradient(180deg, rgba(245,245,242,0.92) 0%, rgba(245,245,242,0.55) 40%, rgba(245,245,242,0.92) 100%)`,
+              position: "absolute",
+              top: mediaBackdrop.top ?? 0,
+              left: 0,
+              width: canvasWidth,
+              height: mediaBackdrop.height ?? canvasHeight,
+              overflow: "hidden",
+              zIndex: 4,
+              pointerEvents: "none",
             }}
-          />
-        </div>
-      ) : null}
+          >
+            {mediaBackdrop.loopDurationInFrames && mediaBackdrop.loopDurationInFrames > 0 ? (
+              <Loop durationInFrames={mediaBackdrop.loopDurationInFrames}>{videoEl}</Loop>
+            ) : (
+              videoEl
+            )}
+            <AbsoluteFill
+              style={{
+                background: isFullBleed
+                  ? fullBleedGradient(mediaBackdrop.scrimStyle, "media")
+                  : `linear-gradient(180deg, rgba(245,245,242,0.92) 0%, rgba(245,245,242,0.55) 40%, rgba(245,245,242,0.92) 100%)`,
+              }}
+            />
+          </div>
+        );
+      })() : null}
 
       {/* Photojournalism / Satellite Backplate */}
       {backplate ? (
@@ -209,8 +250,7 @@ export const SceneShell: React.FC<SceneShellProps> = ({
           {resolvedBackplateMode === "full-bleed" ? (
             <AbsoluteFill
               style={{
-                background:
-                  "linear-gradient(180deg, rgba(11,12,14,0.90) 0%, rgba(11,12,14,0.34) 22%, rgba(11,12,14,0.28) 54%, rgba(11,12,14,0.88) 78%, rgba(11,12,14,0.98) 100%)",
+                background: fullBleedGradient(backplate.scrimStyle, "backplate"),
               }}
             />
           ) : resolvedBackplateMode === "top-split" ? (
@@ -448,7 +488,7 @@ export const ArchivalPaperBackdrop: React.FC<{
         <div
           style={{
             position: "absolute",
-            top: 248,
+            top: Math.max(0, safe.kickerTop - 2),
             left: 0,
             width: 10,
             height: 54,
@@ -458,7 +498,7 @@ export const ArchivalPaperBackdrop: React.FC<{
         <div
           style={{
             position: "absolute",
-            top: 224,
+            top: Math.max(0, safe.kickerTop - 26),
             left: safe.margin,
             right: safe.railRight,
             height: 1,

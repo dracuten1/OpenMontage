@@ -5,9 +5,20 @@ export const kyChuDiemTinTheme = createChannelTheme("swiss-broadcast", {
   name: "Ký Chủ Điểm Tin",
   platform: "tiktok",
   canvas: { width: 1080, height: 1920, fps: 30 },
+  safe: {
+    kickerTop: 192,
+    cardTop: 282,
+    cardBottom: 1450,
+    subTop: 1490,
+    subBottom: 1605,
+  },
+  backdrop: {
+    mastheadHeight: 264,
+    lowerThirdTop: 1468,
+  },
   bumper: {
     enabled: true,
-    frames: 90,
+    frames: 45,
     video9x16: "brand/kcdt_bumper_9x16.mp4",
     video16x9: "brand/kcdt_bumper_16x9.mp4",
     sting: "brand/kcdt_bumper_sting.wav",

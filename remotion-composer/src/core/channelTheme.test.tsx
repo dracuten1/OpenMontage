@@ -8,6 +8,7 @@ vi.mock("remotion", async () => {
   return {
     ...actual,
     Sequence: ({ children }: { children?: React.ReactNode }) => React.createElement(React.Fragment, null, children),
+    Loop: ({ children }: { children?: React.ReactNode }) => React.createElement(React.Fragment, null, children),
     Img: ({ src, style }: { src?: string; style?: React.CSSProperties }) =>
       React.createElement("img", { src, style }),
     OffthreadVideo: ({ src, style }: { src?: string; style?: React.CSSProperties }) =>
@@ -95,5 +96,36 @@ describe("Multi-channel Remotion core theming", () => {
   it("keeps backward-compatible components/news tokens aligned with ky-chu-diem-tin", () => {
     expect(NEWS_COLORS).toEqual(kyChuDiemTinTheme.colors);
     expect(NEWS_SAFE).toEqual(kyChuDiemTinTheme.safe);
+  });
+
+  it("applies ky-chu-diem-tin v3.0 compact safe zones, 45-frame bumper, and bright-cinema mediaBackdrop", () => {
+    expect(kyChuDiemTinTheme.bumper.frames).toBe(45);
+    expect(kyChuDiemTinTheme.backdrop.mastheadHeight).toBe(264);
+    expect(kyChuDiemTinTheme.backdrop.lowerThirdTop).toBe(1468);
+    expect(kyChuDiemTinTheme.safe.cardTop).toBe(282);
+    expect(kyChuDiemTinTheme.safe.cardBottom).toBe(1450);
+
+    const html = renderToStaticMarkup(
+      <ChannelThemeProvider theme={kyChuDiemTinTheme}>
+        <SceneShell
+          sceneId="S01"
+          label="Motion Hook"
+          kicker="THUẾ HỘ KINH DOANH"
+          layoutMode="full-bleed"
+          mediaBackdrop={{
+            src: "test/flow_s01.mp4",
+            scale: 1.18,
+            transformOrigin: "42% 36%",
+            brightness: 1.04,
+            contrast: 1.08,
+            loopDurationInFrames: 120,
+            scrimStyle: "bright-cinema",
+          }}
+        />
+      </ChannelThemeProvider>,
+    );
+    expect(html).toContain("test/flow_s01.mp4");
+    expect(html).toContain("scale(1.18)");
+    expect(html).toContain("rgba(11,12,14,0.62)");
   });
 });
