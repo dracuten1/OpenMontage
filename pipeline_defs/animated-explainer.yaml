@@ -246,7 +246,6 @@ stages:
       - video_stitch
     tools_available:
       - video_compose
-      - hyperframes_compose
       - video_stitch
       - audio_mixer
     checkpoint_required: true
@@ -256,7 +255,6 @@ stages:
       - "Duration within +/-5% of target"
       - Audio is clear with proper narration/music balance
       - "render_runtime in edit_decisions matches proposal_packet — silent swap to another runtime is a CRITICAL governance violation"
-      - "If render_runtime='hyperframes': `hyperframes lint` and `hyperframes validate` must pass before render"
       - "Editorial-language gate (editorial lane): `.venv/bin/python tools/qc/editorial_language_gate.py --project projects/<slug>` — exit 0 required; BLOCKED ⇒ cannot compose"
       - "Fact-whitelist gate (Research v2): `.venv/bin/python tools/qc/fact_whitelist_gate.py --project projects/<slug>` — zero unwhitelisted numbers or banned strings"
     success_criteria:

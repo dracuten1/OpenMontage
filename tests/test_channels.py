@@ -55,7 +55,7 @@ def test_real_channels_validate_against_schema():
     assert myth["platform"] == "youtube"
     assert myth["canvas"]["width"] == 1920
     assert myth["canvas"]["height"] == 1080
-    assert myth["theme"]["style_playbook"] == "ink-genome"
+    assert myth["theme"]["style_playbook"] == "vn-myth-3d-toon"
 
 
 def test_resolve_channel_asset_precedence(tmp_path: Path):

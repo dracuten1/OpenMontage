@@ -70,11 +70,10 @@ class CompositionValidator(BaseTool):
             },
             "render_runtime": {
                 "type": "string",
-                "enum": ["remotion", "hyperframes", "ffmpeg"],
+                "enum": ["remotion", "ffmpeg"],
                 "description": (
                     "Which runtime will consume this composition. Drives the "
                     "default asset root: remotion→remotion-composer/public, "
-                    "hyperframes→<workspace>/assets or composition's parent, "
                     "ffmpeg→composition's parent. Explicit assets_root wins."
                 ),
             },
@@ -116,24 +115,7 @@ class CompositionValidator(BaseTool):
         ).strip().lower()
 
         if assets_root is None or not assets_root.is_dir():
-            if runtime == "hyperframes":
-                # HyperFrames workspaces keep assets/ alongside index.html.
-                # Composition JSON typically lives in projects/<p>/artifacts/,
-                # so the workspace is at projects/<p>/hyperframes/.
-                candidate = comp_path
-                resolved = None
-                for _ in range(5):
-                    candidate = candidate.parent
-                    hf_assets = candidate / "hyperframes" / "assets"
-                    if hf_assets.is_dir():
-                        resolved = hf_assets
-                        break
-                    local_assets = candidate / "assets"
-                    if local_assets.is_dir() and (candidate / "index.html").is_file():
-                        resolved = local_assets
-                        break
-                assets_root = resolved or comp_path.parent
-            elif runtime == "ffmpeg":
+            if runtime == "ffmpeg":
                 # FFmpeg jobs reference files by absolute path; fall back to
                 # the composition's parent for any bare-name references.
                 assets_root = comp_path.parent

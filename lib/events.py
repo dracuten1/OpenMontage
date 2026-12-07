@@ -19,7 +19,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Optional
 
-from lib.paths import PROJECTS_DIR, REPO_ROOT  # single source of truth
+from lib.paths import PROJECTS_DIR, REPO_ROOT, is_channel_container  # single source of truth
 
 EVENTS_FILENAME = "events.jsonl"
 
@@ -53,8 +53,8 @@ def infer_project_dir(inputs: Any) -> Optional[Path]:
         return None
     try:
         # Only paths under the canonical projects root are attributable —
-        # an explicit project_dir pointing elsewhere (HyperFrames workspace,
-        # arbitrary user dir) must not receive an events.jsonl. Explicit
+        # an explicit project_dir pointing elsewhere (arbitrary external
+        # or user dir) must not receive an events.jsonl. Explicit
         # values are normalized to the project ROOT the same way hints are,
         # so project_dir="projects/x/renders/build" attributes to projects/x.
         projects_root = PROJECTS_DIR.resolve()
@@ -68,7 +68,10 @@ def infer_project_dir(inputs: Any) -> Optional[Path]:
             except (ValueError, OSError):
                 continue
             if rel.parts:
-                return PROJECTS_DIR / rel.parts[0]
+                first = PROJECTS_DIR / rel.parts[0]
+                if len(rel.parts) >= 2 and is_channel_container(first):
+                    return first / rel.parts[1]
+                return first
     except Exception:
         return None
     return None

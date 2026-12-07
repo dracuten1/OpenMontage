@@ -56,13 +56,8 @@ def test_some_tools_declare_layer_three_skills() -> None:
 
 @pytest.mark.parametrize(("tool", "skill"), POINTERS, ids=lambda v: str(v))
 def test_agent_skill_pointer_resolves(tool: str, skill: str) -> None:
-    """Regression: four pointers named skills that do not exist.
-
-    - hyperframes_compose -> `website-to-hyperframes`, renamed upstream to
-      `website-to-video` (recorded in .agents/skills/hyperframes/PROVENANCE.md)
-    - openai_tts, tts_selector -> `openai-docs`, never vendored
-    - screen_capture_selector -> `screen-demo`, which names the Layer 2
-      pipeline directory rather than a Layer 3 skill
+    """Regression: guard against tools declaring non-existent Layer 3 skills
+    (e.g. legacy unresolved pointers like `openai-docs` or `screen-demo`).
     """
     assert _resolves(skill), (
         f"{tool} advertises agent_skill {skill!r}, but neither "

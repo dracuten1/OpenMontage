@@ -10,7 +10,6 @@ This is the last technical stage before the video exists as a playable file. Eve
 
 Read `edit_decisions.render_runtime` before anything else. It was locked at proposal and must not be changed silently. The rest of this skill's process steps (Remotion public/ staging, word-level caption burn, etc.) assume `render_runtime="remotion"` — the default for data-driven explainers.
 
-- **`render_runtime="hyperframes"`** — retired/disabled by default in `config.yaml` (`runtimes.hyperframes.enabled: false`; opt in via `OM_ENABLE_HYPERFRAMES=1`). If explicitly selected and enabled, read `skills/core/hyperframes.md` and call `video_compose` with `edit_decisions` unchanged — it delegates to `hyperframes_compose`, which materializes a workspace under `projects/<name>/hyperframes/`, runs `lint -> validate -> render`, and returns the MP4. Both lint AND validate must pass before render.
 - **`render_runtime="ffmpeg"`** — simple concat/trim. Call `video_compose` directly; it will NOT auto-upgrade to Remotion when this runtime is explicitly locked.
 - **Runtime unavailable** — surface the blocker per AGENT_GUIDE.md > "Escalate Blockers Explicitly" and get user approval (recorded as a `render_runtime_selection` decision in decision_log) before switching.
 

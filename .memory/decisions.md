@@ -34,3 +34,13 @@
 - **Status:** Accepted (Revised 2026-12-06 from live TikTok Studio retention audit)
 - **Decision:** General pipelines have no arbitrary duration ceiling unless locked by the owner, while **`ky-chu-diem-tin` enforces the `65–95s` retention sweet spot** (`11–15` short scenes @ `4–8s`/scene, `S01 <= 15` words & `0–1` number, mandatory `20–25s` re-hook, `<= 2` numbers/10s; split deeper topics into Part 1 + Part 2). Formal policy-exam `open_tension` CTAs (`rule-open-tension-cta`) were reverted on `2026-12-06` and replaced by **3-second visceral Vietnamese CTAs (`visceral_3s`: lived experience, real-stakes `"1 hay 2"` choice, or DM-share warnings) + Pinned Comment bait**, paired with `200–350` char Search SEO captions and zero `MINH HỌA AI` overlays.
 - **Source:** `channels/ky-chu-diem-tin/editorial-rules.md`, `channels/ky-chu-diem-tin/strategy_state.yaml`
+
+## ADR-008: Remotion 3D-Toon Storytelling Engine (`vn-myth` & `toon-3d-lab`)
+- **Status:** Accepted (2026-12-07)
+- **Decision:** Adopt the reusable `remotion-composer/src/three-toon/` Three.js + Remotion VFX engine (`ThreeToonStage`, `InkPass`, `LensBlur`, `twoTone` shading, `NOINK` layer `3`, `GradeEffect`) documented in Layer 2 `skills/creative/remotion-3d-toon.md` + Layer 3 `.agents/skills/remotion-3d-toon/SKILL.md`. Strictly scope this skill away from 2D news/explainer channels (`ky-chu-diem-tin`, `ky-chu-phap-luat`). On `vn-myth` (`channels/vn-myth/channel.yaml`, `styles/vn-myth-3d-toon.yaml`, `remotion-composer/src/channels/vn-myth/threeToon.tsx`), use playful bean/chibi plum-inked 2D folklore acting in painted 3D sets alternated with dark-basalt (`#1A1512`) archaeological/historical evidence cards for full `>5 min` `1920x1080` YouTube episodes, researched via Gemini Web (`tools/analysis/gemini_web_search.py`). Preserve `diorama.tsx` for legacy Blender episodes.
+- **Source:** `skills/creative/remotion-3d-toon.md`, `channels/vn-myth/editorial-rules.md`, `styles/vn-myth-3d-toon.yaml`, `remotion-composer/src/three-toon/`
+
+## ADR-009: HyperFrames Retirement — Remotion + FFmpeg Only
+- **Status:** Accepted (2026-12-07)
+- **Decision:** Permanently remove HyperFrames from OpenMontage (`tools/video/hyperframes_compose.py`, `lib/hyperframes_style_bridge.py`, `skills/core/hyperframes.md`, `.agents/skills/hyperframes*`, `.agents/skills/media-use`, `docs/handoff/hermes-video-skills-handoff.md`, and all schema/tool/doc/test references). Restrict `render_runtime` enums strictly to `["remotion", "ffmpeg"]`.
+- **Source:** `AGENT_GUIDE.md`, `tools/video/video_compose.py`, `schemas/artifacts/*.schema.json`

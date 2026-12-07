@@ -370,10 +370,10 @@ def _validate_agy_artifacts(proj_root: Path, edit_data: dict, manifest_data: dic
         return [{"code": "production_validation_failed", "message": "edit_decisions.json must be a JSON object"}]
 
     runtime = edit_data.get("render_runtime")
-    if runtime not in {"remotion", "ffmpeg", "hyperframes"}:
+    if runtime not in {"remotion", "ffmpeg"}:
         reasons.append({
             "code": "production_validation_failed",
-            "message": f"edit_decisions.render_runtime must be one of remotion/ffmpeg/hyperframes (got {runtime!r})",
+            "message": f"edit_decisions.render_runtime must be one of remotion/ffmpeg (got {runtime!r})",
         })
 
     cuts = edit_data.get("cuts")

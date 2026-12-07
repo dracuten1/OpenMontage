@@ -1,0 +1,69 @@
+identity:
+  name: "Cartoon 3D Toon"
+  category: animation
+  mood: playful, vivid, energetic, comedic
+  pace: snappy
+  best_for: "Vertical 9:16 cartoon fables, comedic explainers, 2D characters in 3D painted worlds"
+
+visual_language:
+  color_palette:
+    primary: ["#FF5E7E", "#00C2A8"]
+    accent: ["#FFD166", "#7C3AED", "#38BDF8"]
+    background: "#CFE3F2"
+    text: "#FFFFFF"
+    muted: "#CBD5E1"
+  composition: low-angle hero framing, 2D plum-inked bean characters in painted 3D sets, shallow DOF on close-ups
+  texture: HD Canvas2D painted textures with dark seam lines, two-tone toon shading, world-only ink outlines
+
+lighting_worlds:
+  day: "Crisp sky blue (#3E7FD2 -> #B8D0EC), bright warm key, cool shade"
+  candy: "Vibrant pastel carnival daylight (#7CE8E0 -> #FF9EC6), playful lavender-teal shadows"
+  golden: "Warm sunset (#FFC47C -> #8A6F8A), low amber sun disc + halo, violet-blue cast shadows"
+  party: "Festive twilight (#2D2875 -> #FF7EB6), bright golden-amber key, vivid neon confetti contrast"
+
+typography:
+  headings:
+    font: "Be Vietnam Pro"
+    weight: 800
+    tracking: "-0.02em"
+  body:
+    font: "Be Vietnam Pro"
+    weight: 700
+    line_height: 1.35
+
+motion:
+  transitions: [smootherstep-glide, hard-cut, crossfade, 4f-white-flash]
+  animation_style: "continuous creeping push-ins (no static holds >= 4f), 7f decaying impact flip-kicks"
+  pacing_rules:
+    min_scene_hold_seconds: 1.5
+    max_scene_hold_seconds: 8.0
+    transition_duration_seconds: 0.27
+
+audio:
+  voice_style: "single enthusiastic Vietnamese narrator (VieNeu Adam bua, 1.15x) + speaker-tagged captions & lip-flap"
+  music_mood: "playful marimba/glockenspiel/brass cartoon score with comedy cues"
+  music_volume: 0.22
+  sfx_style: "cartoon whooshes, whistles, footsteps, snores, fanfare stings"
+  ducking_threshold_db: -4
+
+speakers:
+  narrator:
+    badge: null
+    highlight: "#FFD166"
+    text: "#FFFFFF"
+  hare:
+    badge: "🐰 THỎ"
+    badge_bg: "#E11D48"
+    highlight: "#FF8FA3"
+    text: "#FFFFFF"
+  tortoise:
+    badge: "🐢 RÙA"
+    badge_bg: "#059669"
+    highlight: "#FDE047"
+    text: "#FFFFFF"
+
+quality_rules:
+  - "World ink pass runs before LensBlur DOF so outlines defocus with background geometry"
+  - "All 2D character billboards and FX cards live on NOINK layer (plum ink only, no quad borders)"
+  - "Painted signs use unlit MeshBasicMaterial so side sun never grays out lettering"
+  - "Single TTS narrator drives speaker lip-flap & caption color via captions.json + speaker tags"

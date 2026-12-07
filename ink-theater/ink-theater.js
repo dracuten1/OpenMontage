@@ -1,6 +1,6 @@
 /*
  * Ink Theater — a deterministic, seek-safe engine for hand-drawn "moving art".
- * Browser global `InkTheater`. Designed for HyperFrames: every primitive is a pure
+ * Browser global `InkTheater`. Designed for deterministic SVG/GSAP timelines: every primitive is a pure
  * function of geometry or of the GSAP timeline playhead, so frame N is reproducible
  * from time alone. No render-time clocks, no Math.random at runtime.
  *

@@ -5,7 +5,8 @@ Self-contained channel packs defining platform canvas, theme, TTS, BGM, mix prof
 ## Active Channel Packs
 - `ky-chu-diem-tin/` (`channels/ky-chu-diem-tin/AGENTS.md`) — TikTok 9:16 (`1080x1920`, `30fps`), `archival-editorial`, Safe Zone v3.3 (`y:282..1450`), VieNeu TTS (`1.15x`), `65–95s` single deep-dive, bright motion `S01` (no `MINH HỌA AI`), `45`-frame bumper, `visceral_3s` CTA + Pinned Comment.
 - `ky-chu-phap-luat/` — TikTok 9:16 (`1080x1920`, `30fps`), `archival-editorial`, Vietnamese legal dossier (`legal_counsel.yaml`, `legal_audit_gate`).
-- `vn-myth/` — YouTube 16:9, `ink-genome` (Warm Archival Diorama).
+- `vn-myth/` (`channels/vn-myth/AGENTS.md`) — YouTube 16:9 (`1920x1080`, `30fps`), `vn-myth-3d-toon`, `>5 min` playful 3D-toon folklore + dark-basalt evidence cards, Gemini Web research (`vieneu_tts` `1.0x`).
+- `toon-3d-lab/` — TikTok 9:16 (`1080x1920`, `30fps`), `cartoon-3d-toon`, `cartoon-3d-short`, VieNeu `"Adam bựa"` (`1.15x`).
 - `_template/` — Starter scaffold for new channels.
 
 ## Key Files Inside Each Pack

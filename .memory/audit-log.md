@@ -41,3 +41,25 @@
 | `skills/AGENTS.md` | 12 | 1130 | 283 | Layer 2 skills & `ORCHESTRATION_DOCTRINE.md` sync |
 | `tests/AGENTS.md` | 10 | 1065 | 267 | Pytest layout & Remotion layout/event suites |
 | `backlot/AGENTS.md` | 8 | 576 | 144 | Read-only Backlot observer contract |
+
+## 2026-12-07 — Sync Audit (Remotion 3D-Toon Engine, `vn-myth` Upgrade & HyperFrames Retirement)
+- **Changes synced:** Added `ADR-008` (Remotion 3D-Toon engine/skills + `vn-myth` hybrid folklore + evidence workflow) and `ADR-009` (HyperFrames retirement — Remotion + FFmpeg only) in `.memory/decisions.md`; appended Pattern Section 8 in `.memory/patterns.md`; created `channels/vn-myth/AGENTS.md`; updated `AGENTS.md`, `channels/AGENTS.md`, `remotion-composer/AGENTS.md`, `skills/AGENTS.md`, and `tools/AGENTS.md`.
+- **Route integrity:** All 14 routes in root `AGENTS.md` resolved `OK` on disk; root is 31 lines (`<= 60`) and all subdirectory `AGENTS.md` files stay `<= 46` lines (`<= 75`).
+- **Token estimation note:** `~Tokens` uses the `ceil(chars / 4)` approximation (no external `ham` CLI or tokenizer installed).
+
+| File | Lines | Chars | ~Tokens (`ceil(chars/4)`) | Role |
+|---|---:|---:|---:|---|
+| `AGENTS.md` | 31 | 1426 | 357 | Root entry + Context Routing |
+| `.memory/decisions.md` | 46 | 6234 | 1559 | Canonical ADRs (ADR-001..ADR-009) |
+| `.memory/patterns.md` | 39 | 5372 | 1343 | Reusable engineering & production patterns |
+| `.memory/inbox.md` | 7 | 1108 | 277 | Unconfirmed inferences (`INF-001..INF-003`) |
+| `channels/ky-chu-diem-tin/AGENTS.md` | 46 | 7419 | 1855 | Scoped `ky-chu-diem-tin` v3.0 runbook |
+| `channels/vn-myth/AGENTS.md` | 15 | 2042 | 511 | Scoped `vn-myth` 3D-toon folklore + evidence runbook |
+| `channels/AGENTS.md` | 20 | 1805 | 452 | Channel packs & scaffolder CLIs |
+| `tools/AGENTS.md` | 17 | 1527 | 382 | `BaseTool` contract & registry packages |
+| `tools/qc/AGENTS.md` | 19 | 1885 | 472 | Fail-closed QC gates & `ship_episode.py` order |
+| `lib/AGENTS.md` | 15 | 1137 | 285 | Persistence/validation infrastructure boundary |
+| `remotion-composer/AGENTS.md` | 18 | 3118 | 780 | Shared primitives, `src/three-toon/`, Safe Zones, pitfalls |
+| `skills/AGENTS.md` | 12 | 1150 | 288 | Layer 2 skills & `ORCHESTRATION_DOCTRINE.md` sync |
+| `tests/AGENTS.md` | 10 | 1065 | 267 | Pytest layout & Remotion layout/event suites |
+| `backlot/AGENTS.md` | 8 | 576 | 144 | Read-only Backlot observer contract |

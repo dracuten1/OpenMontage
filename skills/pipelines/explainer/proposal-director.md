@@ -10,25 +10,13 @@ Think of yourself as a creative agency pitching to a client: you present concept
 
 ## Runtime Selection (required field — `render_runtime`)
 
-Explainer proposals must lock **both** a `renderer_family` (creative grammar) and a `render_runtime` (technical engine). Read `skills/meta/animation-runtime-selector.md` for the decision matrix and `AGENT_GUIDE.md` → "Present Both Composition Runtimes (HARD RULE)" for the governance contract.
+Explainer proposals lock **both** a `renderer_family` (creative grammar) and a `render_runtime` (technical engine — `remotion` default, or `ffmpeg` for pure concat). Read `.agents/rules/owner-production-defaults.md` and `skills/meta/animation-runtime-selector.md`.
 
-**MANDATORY workflow — present both runtimes, don't silently default:**
+**Workflow:**
 
-1. Query `video_compose.get_info()["render_engines"]`. If both `remotion` and `hyperframes` are `True`, proceed to step 2. If only one is available, go to step 4 with just that one.
-2. Present both runtimes to the user with brief-specific analysis. For THIS concept:
-   - **Remotion** — one line on fit (mention the React scene stack components that apply), one line on tradeoff.
-   - **HyperFrames** — one line on fit (mention HTML/GSAP motion, registry blocks, kinetic typography if applicable), one line on tradeoff.
-3. Recommend one with rationale tied to the brief's `delivery_promise`, `visual_approach`, and whether word-level caption burn is required (that one forces Remotion).
-4. Wait for explicit user approval. Do NOT write `render_runtime` into `proposal_packet.production_plan` before approval.
-5. Log a `render_runtime_selection` decision in `decision_log` with BOTH runtimes (plus `ffmpeg` if it was a realistic option) in `options_considered`, the user's pick as `selected`, and the rationale as `reason`. If a runtime was unavailable, record it as rejected with `rejected_because: "runtime not available on this machine"`.
-
-Fit cheat-sheet for recommendation (input for the conversation, not an auto-decision):
-
-- Existing React scene stack (text_card, stat_card, bar_chart, line_chart, pie_chart, kpi_grid, callout, comparison, hero_title, caption overlay, anime_scene) fits → recommend **Remotion**.
-- Kinetic typography, custom HTML motion graphics, registry-block-driven scenes, or website-to-video → recommend **HyperFrames**.
-- Word-level/karaoke captions required → **Remotion only** in Phase 1 (caption parity is deferred).
-
-A `render_runtime_selection` decision with only one option considered when both were available is a CRITICAL reviewer finding.
+1. Query `video_compose.get_info()["render_engines"]`.
+2. Treat `render_runtime="remotion"` as the standing owner default (templated or `atelier`, plus `remotion-3d-toon` for configured 3D-toon channels) without stalling to re-ask.
+3. Log `render_runtime_selection` in `decision_log` with `options_considered` (`remotion`, `ffmpeg`), `selected: "remotion"`, and the rationale as `reason`.
 
 ## Prerequisites
 
@@ -105,7 +93,7 @@ Record:
 - Which video generation providers are available — run `registry.get_by_capability("video_generation")` and check status
 - Which enhancement tools are available
 - Image generation status — run `registry.get_by_capability("image_generation")` and check status
-- **Browser AI Video B-Roll (`gemini-video-asset` & `google-flow-asset` via `agent-desktop`)** — check signed-in Chrome profiles in `~/Library/Application Support/Google/Chrome/Local State`. Priority order: **(1) `gemini-video-asset` (`gemini.google.com/app`) across each Chrome profile first**, then **(2) `google-flow-asset` (`labs.google/fx/tools/flow`) across all Chrome profiles** if Gemini Web quota is exhausted (falling back to the next profile on credit/quota exhaustion).
+- **Browser AI Video B-Roll (`gemini-video-asset` & `google-flow-asset` via `agy-browser` MCP, `agent-desktop` fallback)** — check signed-in Chrome profiles via `browser_list_profiles` / `~/Library/Application Support/Google/Chrome/Local State`. Priority order: **(1) `gemini-video-asset` (`gemini.google.com/app`) across each Chrome profile first**, then **(2) `google-flow-asset` (`labs.google/fx/tools/flow`) across all Chrome profiles** if Gemini Web quota is exhausted (falling back to the next profile on credit/quota exhaustion).
 - **Remotion render engine status** — check `video_compose.get_info()["render_engines"]["remotion"]`. If `true`, Remotion is available for animated text cards, stat cards, charts, spring-physics transitions, and image-to-video rendering. This is a major quality upgrade over Ken Burns pan-and-zoom.
 
 This directly affects what you can promise in the production plan. **Do not propose a concept that requires tools you don't have.**
@@ -391,7 +379,7 @@ Music is a critical part of the video's feel. **Surface the music situation to t
 
 1. **User music library:** Check `registry.get_by_capability("music_library")` and `music_library/bgm/README.md` (series/mood index). List matching tracks with durations.
 2. **Royalty-free search:** Check `registry.get_by_capability("music_search")`. Report providers, licensing constraints, and key requirements.
-3. **Music generation APIs / Flow Music:** Check `registry.get_by_capability("music_generation")` (report status/cost), or offer `.agents/skills/google-flow-music/SKILL.md` (`flowmusic.google` via `agent-desktop`) if no library track fits.
+3. **Music generation APIs / Flow Music:** Check `registry.get_by_capability("music_generation")` (report status/cost), or offer `.agents/skills/google-flow-music/SKILL.md` (`flowmusic.google` via `agy-browser` MCP with `agent-desktop` fallback) if no library track fits.
 
 **Present to the user:**
 

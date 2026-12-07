@@ -11,10 +11,6 @@ default for every playbook:
 
 Expectations come from the playbook YAML rather than a hardcoded table, so a
 playbook that changes its typeface keeps this honest.
-
-This is the Remotion counterpart of the HyperFrames style-bridge defect in
-issue #306; that bridge lives in lib/hyperframes_style_bridge.py and is not
-touched here.
 """
 
 from pathlib import Path

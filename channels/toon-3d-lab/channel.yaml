@@ -1,0 +1,46 @@
+version: "1.0"
+id: "toon-3d-lab"
+name: "Toon 3D Lab"
+platform: tiktok
+
+canvas:
+  width: 1080
+  height: 1920
+  fps: 30
+  aspect_ratio: "9:16"
+
+theme:
+  remotion_theme_id: "toon-3d-lab"
+  style_playbook: "cartoon-3d-toon"
+  safe_zone_profile: "tiktok-v3.2"
+
+audio:
+  tts_provider: vieneu_tts
+  voice: "Adam b\u1ef1a"
+  speed: 1.15
+  language: vi
+  tail_seconds: 0.25
+  lexicon: tts_lexicon.json
+  mix_profile: mix_profile.json
+  bgm_dir: assets/bgm
+
+brand:
+  bumper_enabled: false
+  bumper_frames: 0
+  bumper_video_9x16: null
+  bumper_video_16x9: null
+  bumper_sting: null
+  characters_dir: assets/characters
+  textures_dir: assets/textures
+
+pipeline:
+  default_pipeline: cartoon-3d-short
+  lane: "cartoon-3d-toon"
+  qc_gates: []
+
+editorial_rules: editorial-rules.md
+
+publish:
+  hashtags_max: 5
+  forbidden_hashtags: []
+  description_template: "Hook + main topic summary + relevant hashtags + CTA"

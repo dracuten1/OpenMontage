@@ -1,9 +1,9 @@
-"""Deterministic semantic Three.js world authoring for HyperFrames.
+"""Deterministic semantic Three.js world authoring.
 
 The agent owns creative planning. This tool validates and normalizes a structured
 world specification, materializes an editable Three.js workspace, and emits a
-diagnostic report. Rendering remains the responsibility of video_compose /
-hyperframes_compose so pipeline governance and review stay intact.
+diagnostic report. Rendering remains the responsibility of Remotion / Blender /
+video_compose so pipeline governance and review stay intact.
 """
 
 from __future__ import annotations
@@ -86,8 +86,8 @@ class ThreeJSWorld(BaseTool):
     runtime = ToolRuntime.LOCAL
     dependencies: list[str] = []
     install_instructions = (
-        "World authoring is dependency-free. Final rendering requires the configured "
-        "HyperFrames runtime (Node.js >= 22, npx, and FFmpeg)."
+        "World authoring is dependency-free. Final rendering uses the configured "
+        "Remotion / Blender / FFmpeg pipeline."
     )
     agent_skills = []
     capabilities = [
@@ -97,7 +97,7 @@ class ThreeJSWorld(BaseTool):
         "explicit_landmark_placement",
         "deterministic_camera_flythrough",
         "semantic_and_wireframe_diagnostics",
-        "hyperframes_atelier_workspace",
+        "threejs_preview_workspace",
         "licensed_gltf_asset_palette",
         "production_fidelity_gate",
         "pbr_terrain_material_contract",
@@ -146,14 +146,14 @@ class ThreeJSWorld(BaseTool):
     )
     idempotency_key_fields = ["operation", "world_spec", "duration_seconds", "render_mode", "quality_tier", "asset_catalog_paths"]
     side_effects = [
-        "writes an editable HyperFrames/Three.js workspace to output_path",
+        "writes an editable Three.js workspace to output_path",
         "writes normalized world and diagnostic JSON files",
     ]
     fallback_tools: list[str] = []
     user_visible_verification = [
         "Inspect semantic, regional, and walk-level snapshots before final render",
         "Verify landmark contact, camera clearance, and stable region identities",
-        "Open index.html with HyperFrames preview to explore the authored camera path",
+        "Open index.html in a browser to explore the authored camera path",
     ]
 
     def execute(self, inputs: dict[str, Any]) -> ToolResult:
@@ -686,7 +686,6 @@ class ThreeJSWorld(BaseTool):
         report_path = workspace / "world-report.json"
         catalog_index_path = workspace / "asset-catalog-index.json"
         catalog_js_path = workspace / "asset-catalog.js"
-        config_path = workspace / "hyperframes.json"
 
         index_path.write_text(index_html, encoding="utf-8")
         shutil.copyfile(template_dir / "world.css", css_path)
@@ -702,22 +701,6 @@ class ThreeJSWorld(BaseTool):
             "export const ASSET_CATALOG = " + json.dumps(catalog_index, indent=2) + ";\n",
             encoding="utf-8",
         )
-        config_path.write_text(
-            json.dumps(
-                {
-                    "registry": (
-                        "https://raw.githubusercontent.com/heygen-com/hyperframes/main/registry"
-                    ),
-                    "paths": {
-                        "blocks": "compositions",
-                        "components": "compositions/components",
-                        "assets": "assets",
-                    },
-                },
-                indent=2,
-            ),
-            encoding="utf-8",
-        )
 
         return [
             str(index_path),
@@ -728,5 +711,4 @@ class ThreeJSWorld(BaseTool):
             str(report_path),
             str(catalog_index_path),
             str(catalog_js_path),
-            str(config_path),
         ]

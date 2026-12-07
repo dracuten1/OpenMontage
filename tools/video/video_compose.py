@@ -1,4 +1,4 @@
-"""Video composition tool — FFmpeg + Remotion + HyperFrames (runtime-aware).
+"""Video composition tool — Remotion + FFmpeg (runtime-aware).
 
 Pipeline-facing orchestration surface for composition. Takes `edit_decisions`,
 `asset_manifest`, and audio, and delegates to the technical runtime chosen
@@ -6,20 +6,16 @@ at proposal stage.
 
 Routing is driven by `edit_decisions.render_runtime` (locked at proposal):
 
-- `remotion`   → React-based frame-accurate render via `npx remotion render`.
-                 Handles the existing scene-component stack, word-level captions,
-                 TalkingHead/CinematicRenderer. Current default.
-- `hyperframes` → HTML/CSS/GSAP render via `hyperframes_compose`.
-                 Handles kinetic typography, product promos, website-to-video,
-                 registry blocks. Added in the parallel-runtime initiative.
-- `ffmpeg`     → FFmpeg concat/trim. Used only for simple video cuts without
-                 composition, or when the approved path explicitly names FFmpeg.
+- `remotion` → React-based frame-accurate render via `npx remotion render`.
+               Handles the existing scene-component stack, word-level captions,
+               TalkingHead/CinematicRenderer, and bespoke 3D-toon / atelier scenes.
+- `ffmpeg`   → FFmpeg concat/trim. Used only for simple video cuts without
+               composition, or when the approved path explicitly names FFmpeg.
 
 Authoring mode is orthogonal to runtime. Setting
 `edit_decisions.composition_mode = "atelier"` (or `renderer_family="bespoke"`)
 means the composition is hand-authored rather than assembled from stock scene
-components. Runtime still wins first: HyperFrames atelier routes through
-`hyperframes_compose`, FFmpeg stays FFmpeg-only, and only Remotion atelier uses
+components: FFmpeg stays FFmpeg-only, and Remotion atelier uses
 `_render_via_atelier` for a project-local Remotion entry that bypasses the
 cut-schema and stock scene-type registry.
 
@@ -252,18 +248,6 @@ class VideoCompose(BaseTool):
 
         return bool(_shutil.which("ffmpeg"))
 
-    def _hyperframes_available(self) -> bool:
-        """Check if HyperFrames rendering is available.
-
-        Delegates to the dedicated tool so the availability check stays in
-        one place (node 22 floor, ffmpeg + npx on PATH).
-        """
-        try:
-            from tools.video.hyperframes_compose import HyperFramesCompose
-            return bool(HyperFramesCompose()._runtime_check()["runtime_available"])
-        except Exception:
-            return False
-
     def get_info(self) -> dict[str, Any]:
         """Extend base get_info to surface all available render runtimes.
 
@@ -274,11 +258,9 @@ class VideoCompose(BaseTool):
         info = super().get_info()
         ffmpeg_ok = self._ffmpeg_available()
         remotion_ok = self._remotion_available()
-        hyperframes_ok = self._hyperframes_available()
         info["render_engines"] = {
             "ffmpeg": ffmpeg_ok,
             "remotion": remotion_ok,
-            "hyperframes": hyperframes_ok,
         }
         # Backwards-compat alias — some proposal skills inspect this name.
         info["render_runtimes"] = info["render_engines"]
@@ -303,27 +285,6 @@ class VideoCompose(BaseTool):
                 info["remotion_note"] = (
                     "Remotion is NOT available (needs Node.js/npx + remotion-composer + node_modules)."
                 )
-
-        if hyperframes_ok:
-            info["hyperframes_note"] = (
-                "HyperFrames is available for HTML/CSS/GSAP composition. Use it "
-                "for kinetic typography, product promos, launch reels, "
-                "website-to-video, and registry-block-driven scenes. Consumed via "
-                "'npx hyperframes' (npm package: 'hyperframes'). "
-                "Before locking render_runtime='hyperframes' at the proposal stage, "
-                "verify the runtime with `hyperframes_compose` operation='doctor' "
-                "or `make hyperframes-doctor`. An 'available' flag from the runtime "
-                "check means node + ffmpeg + the npm package all resolve; it does "
-                "not guarantee a render will succeed on the first specific "
-                "composition."
-            )
-        else:
-            info["hyperframes_note"] = (
-                "HyperFrames is NOT available. Requires Node.js >= 22, FFmpeg, "
-                "npx on PATH, and the 'hyperframes' npm package to be resolvable. "
-                "Run `make hyperframes-doctor` to see the specific missing piece, "
-                "or call `hyperframes_compose` operation='doctor' directly."
-            )
 
         # Governance note — agents and reviewers consume this.
         info["runtime_governance"] = (
@@ -1152,7 +1113,7 @@ class VideoCompose(BaseTool):
     ) -> ToolResult:
         """Enforce post-render validation and review status on render callers.
 
-        Blocks invalid renders across Atelier, Remotion, FFmpeg, and HyperFrames:
+        Blocks invalid renders across Atelier, Remotion, and FFmpeg:
         - In all modes: 'fail', 'blocked', missing status, or empty status returns success=False.
         - In strict mode: 'revise', 'not_measured', or any non-'pass' status returns success=False.
         - In legacy mode: deliberate legacy mode allows 'revise' or 'not_measured' (not_measured fails strict only).
@@ -1899,8 +1860,7 @@ class VideoCompose(BaseTool):
         # --- Runtime routing: honor render_runtime locked at proposal ---
         # Silent swaps are forbidden by governance. Resolve this before any
         # composition-mode branching so `composition_mode="atelier"` cannot
-        # accidentally force the Remotion atelier path when HyperFrames or
-        # FFmpeg was approved.
+        # accidentally force the Remotion atelier path when FFmpeg was approved.
         render_runtime = (edit_decisions.get("render_runtime") or "").strip().lower()
 
         if not render_runtime:
@@ -1911,17 +1871,17 @@ class VideoCompose(BaseTool):
                     "it MUST be locked at proposal stage (proposal_packet."
                     "production_plan.render_runtime) and carried forward through "
                     "edit_decisions.render_runtime. Valid values: 'remotion', "
-                    "'hyperframes', 'ffmpeg'. Re-run the proposal stage with an "
+                    "'ffmpeg'. Re-run the proposal stage with an "
                     "explicit runtime choice — do NOT default this field."
                 ),
             )
 
-        if render_runtime not in {"remotion", "hyperframes", "ffmpeg"}:
+        if render_runtime not in {"remotion", "ffmpeg"}:
             return ToolResult(
                 success=False,
                 error=(
                     f"Unknown render_runtime {render_runtime!r}. "
-                    f"Valid values: remotion, hyperframes, ffmpeg. "
+                    f"Valid values: remotion, ffmpeg. "
                     f"render_runtime must be set at proposal stage."
                 ),
             )
@@ -2067,31 +2027,6 @@ class VideoCompose(BaseTool):
         if render_runtime == "remotion" and remotion_atelier_requested:
             return self._render_via_atelier(inputs, edit_decisions)
 
-        # HyperFrames is HTML-first and therefore atelier by default for hero
-        # work. When a project-local authored workspace already exists, route
-        # before the stock cut/asset requirements so hyperframes_compose can
-        # validate and render it without overwriting index.html.
-        hyperframes_atelier_requested = (
-            render_runtime == "hyperframes"
-            and (
-                edit_decisions.get("composition_mode") == "atelier"
-                or edit_decisions.get("renderer_family") == "bespoke"
-                or bool(edit_decisions.get("bespoke", {}).get("entry"))
-            )
-        )
-        if hyperframes_atelier_requested:
-            output_path = Path(inputs.get("output_path", "renders/output.mp4"))
-            output_path.parent.mkdir(parents=True, exist_ok=True)
-            profile = inputs.get("profile") or inputs.get("output_profile")
-            return self._render_via_hyperframes(
-                inputs=inputs,
-                edit_decisions=edit_decisions,
-                asset_manifest=asset_manifest or {"version": "1.0", "assets": []},
-                resolved_cuts=list(edit_decisions.get("cuts") or []),
-                output_path=output_path,
-                profile=profile,
-            )
-
         if not asset_manifest:
             return ToolResult(success=False, error="asset_manifest required for render")
 
@@ -2123,15 +2058,6 @@ class VideoCompose(BaseTool):
         # Also accept profile as "output_profile" (skill convention) or "profile"
         profile = inputs.get("profile") or inputs.get("output_profile")
 
-        if render_runtime == "hyperframes":
-            return self._render_via_hyperframes(
-                inputs=inputs,
-                edit_decisions=edit_decisions,
-                asset_manifest=asset_manifest,
-                resolved_cuts=resolved_cuts,
-                output_path=output_path,
-                profile=profile,
-            )
         if render_runtime == "ffmpeg":
             # Caller explicitly asked for FFmpeg — don't auto-upgrade to Remotion.
             return self._render_via_ffmpeg(
@@ -2229,140 +2155,6 @@ class VideoCompose(BaseTool):
                 output_path=output_path,
                 mode=mode,
                 renderer_name=renderer_name,
-            )
-
-        return render_result
-
-    def _render_via_hyperframes(
-        self,
-        *,
-        inputs: dict[str, Any],
-        edit_decisions: dict[str, Any],
-        asset_manifest: dict[str, Any],
-        resolved_cuts: list[dict],
-        output_path: Path,
-        profile: Optional[str],
-    ) -> ToolResult:
-        """Delegate to hyperframes_compose and run the mandatory final self-review.
-
-        Governance: if HyperFrames is unavailable or fails, return a structured
-        blocker — do NOT silently route to Remotion or FFmpeg. The agent must
-        surface the blocker and get user approval before any runtime swap.
-        """
-        if not self._hyperframes_available():
-            return ToolResult(
-                success=False,
-                error=(
-                    "render_runtime='hyperframes' was locked at proposal, but "
-                    "the HyperFrames runtime is not available on this machine. "
-                    "Per governance this is a BLOCKER — surface it to the user "
-                    "per AGENT_GUIDE.md > 'Escalate Blockers Explicitly' and wait "
-                    "for approval before switching runtime. Requirements: "
-                    "Node.js >= 22, FFmpeg, and npx on PATH. See "
-                    "tools/video/hyperframes_compose.py for the specific missing piece."
-                ),
-            )
-
-        try:
-            from tools.video.hyperframes_compose import HyperFramesCompose
-        except Exception as e:
-            return ToolResult(
-                success=False,
-                error=f"Could not import hyperframes_compose: {e}",
-            )
-
-        workspace_path = (
-            inputs.get("workspace_path")
-            or str(output_path.parent.parent / "hyperframes")
-        )
-
-        # Pass the playbook through so the style bridge can emit CSS vars.
-        playbook_data = inputs.get("playbook")
-        if not playbook_data:
-            playbook_name = (
-                inputs.get("playbook_name")
-                or (edit_decisions.get("metadata") or {}).get("playbook")
-            )
-            if playbook_name:
-                try:
-                    from styles.playbook_loader import load_playbook  # type: ignore
-                    playbook_data = load_playbook(playbook_name)
-                except Exception as exc:
-                    logging.getLogger(__name__).warning(
-                        "Could not load style playbook %r for HyperFrames bridge: %s",
-                        playbook_name,
-                        exc,
-                    )
-                    playbook_data = None
-
-        authored_workspace = (
-            edit_decisions.get("composition_mode") == "atelier"
-            or edit_decisions.get("renderer_family") == "bespoke"
-            or bool(edit_decisions.get("bespoke", {}).get("entry"))
-        )
-        hf_inputs: dict[str, Any] = {
-            "operation": "render_existing" if authored_workspace else "render",
-            "workspace_path": workspace_path,
-            "output_path": str(output_path),
-            "edit_decisions": dict(edit_decisions, cuts=resolved_cuts),
-            "asset_manifest": asset_manifest,
-        }
-        if playbook_data:
-            hf_inputs["playbook"] = playbook_data
-        if profile:
-            hf_inputs["profile"] = profile
-        if "quality" in inputs:
-            hf_inputs["quality"] = inputs["quality"]
-        if "fps" in inputs:
-            hf_inputs["fps"] = inputs["fps"]
-        if "strict" in inputs:
-            hf_inputs["strict"] = inputs["strict"]
-        if "skip_contrast" in inputs:
-            hf_inputs["skip_contrast"] = inputs["skip_contrast"]
-        if "strict_check" in inputs:
-            hf_inputs["strict_check"] = inputs["strict_check"]
-        if "snapshots" in inputs:
-            hf_inputs["snapshots"] = inputs["snapshots"]
-
-        render_result = HyperFramesCompose().execute(hf_inputs)
-
-        if not render_result.success:
-            return ToolResult(
-                success=False,
-                error=(
-                    f"HyperFrames render failed: {render_result.error}. "
-                    "Per governance: do NOT silently fall back to Remotion or "
-                    "FFmpeg. Surface the failure to the user along with the "
-                    "hyperframes_compose step log before proposing a swap."
-                ),
-                data=render_result.data,
-            )
-
-        # Post-render: mandatory final self-review (identical contract to the Remotion path).
-        if render_result.success:
-            if not output_path.exists():
-                return ToolResult(
-                    success=False,
-                    error=f"HyperFrames render succeeded but output file does not exist: {output_path}",
-                    data=render_result.data,
-                )
-            mode = self._resolve_compose_validation_mode(inputs, edit_decisions, output_path)
-            final_review = self._run_final_review(
-                output_path,
-                edit_decisions,
-                inputs.get("proposal_packet"),
-                narration_transcript_path=inputs.get("narration_transcript_path"),
-                script_text=inputs.get("script_text") or self._read_text_file(
-                    inputs.get("script_path")
-                ),
-                validation_mode=mode,
-            )
-            return self._enforce_render_completion(
-                render_result=render_result,
-                final_review=final_review,
-                output_path=output_path,
-                mode=mode,
-                renderer_name="HyperFrames",
             )
 
         return render_result

@@ -1,6 +1,6 @@
 /*
  * Ink Puppet — plays real motion-capture "clips" (baked by mocap/bvh2clip.mjs)
- * onto a hand-drawn stick figure. Deterministic + seek-safe for HyperFrames.
+ * onto a hand-drawn stick figure. Deterministic + seek-safe for paused GSAP timelines.
  *
  * The agent never hand-tunes motion. It just:
  *   var p = InkPuppet.create(mount, {cx, ground});

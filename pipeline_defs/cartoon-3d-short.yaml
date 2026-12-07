@@ -1,0 +1,38 @@
+name: cartoon-3d-short
+version: "1.0"
+description: >
+  Dedicated pipeline for 3D-toon vertical cartoon story shorts (2D plum-inked characters
+  inside painted 3D three.js worlds rendered via Remotion atelier mode). Reuses OpenMontage
+  TTS + faster-whisper alignment (build_episode_audio.py), mixdown, and QC, guided by
+  skills/creative/remotion-3d-toon.md (Layer 2) and .agents/skills/remotion-3d-toon/ (Layer 3).
+category: animation
+stability: beta
+default_checkpoint_policy: guided
+
+required_skills:
+  - skills/creative/remotion-3d-toon.md
+  - .agents/skills/remotion-3d-toon
+
+compatible_playbooks:
+  recommended:
+    - cartoon-3d-toon
+  custom_allowed: true
+
+stages:
+  - name: script
+    produces: [script]
+    tools_available: []
+  - name: audio
+    produces: [voice_stems, captions, timing_ts]
+    tools_available: [vieneu_tts]
+  - name: scene_plan
+    produces: [scene_plan, three_toon_scene]
+    tools_available: []
+  - name: compose
+    produces: [raw_video]
+    tools_available: [video_compose]
+    review_focus:
+      - "Render via Remotion atelier mode (--gl=angle on macOS)"
+  - name: mix_and_ship
+    produces: [final_mp4]
+    tools_available: [mixdown, ship_episode]

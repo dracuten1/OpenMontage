@@ -1,0 +1,67 @@
+identity:
+  name: "VN-Myth 3D Toon Diorama"
+  category: custom
+  mood: "playful, mythic, warm, accessible, evidential"
+  pace: deliberate
+  best_for: "Full >5-minute widescreen 16:9 Vietnamese mythology YouTube episodes alternating playful 3D-toon folklore storytelling (bean/chibi plum-inked characters in painted 3D sets) with dark-basalt historical & archaeological evidence cards"
+
+visual_language:
+  color_palette:
+    primary: ["#F2EAD8", "#D49B38"]
+    accent: ["#9E3B24", "#38665E", "#C76B3E"]
+    background: "#1A1512"
+    text: "#FAF5EB"
+    muted: "#96897B"
+  composition: "16:9 widescreen hero framing (1920x1080), playful bean/chibi plum-inked 2D folklore characters in painted 3D sets alternated with dark-basalt (#1A1512) archival evidence cards, shallow DOF on close-ups, lower-third archival captions in y: 940..1030"
+  texture: "HD Canvas2D painted wood, brocade (thổ cẩm), bamboo, and basalt earth textures with dark seam lines, two-tone toon shading, world-only ink outlines"
+
+lighting_worlds:
+  day: "Tây Nguyên morning / open folklore vista (#3E7FD2 -> #B8D0EC), bright warm key, cool shade"
+  golden: "Epic dusk / campfire / battle (#FFC47C -> #8A6F8A), low amber sun disc + halo, violet-blue cast shadows"
+  party: "Ritual festival / night torchlight (#2D2875 -> #FF7EB6), bright golden-amber key, vivid fire/confetti contrast"
+  candy: "Whimsical folktale moments (#7CE8E0 -> #FF9EC6), playful pastel lavender-teal shadows"
+
+typography:
+  headings:
+    font: "Playfair Display"
+    weight: 700
+    tracking: "-0.01em"
+  body:
+    font: "Be Vietnam Pro"
+    weight: 700
+    line_height: 1.35
+  code:
+    font: "JetBrains Mono"
+    weight: 400
+
+motion:
+  transitions: [smootherstep-glide, hard-cut, crossfade, 4f-white-flash]
+  animation_style: "snappy, expressive character acting (lip-flap, reaction jumps, 7f decaying impact kicks) paired with continuous camera glides (no static holds >= 4f) in 3D-toon acts and calm archival reveals on evidence cards"
+  pacing_rules:
+    min_scene_hold_seconds: 2.5
+    max_scene_hold_seconds: 12.0
+    transition_duration_seconds: 0.33
+
+audio:
+  voice_style: "single warm Vietnamese documentary narrator (vieneu_tts, speed 1.0) with optional speaker-tagged captions & lip-flap for dialogue"
+  music_mood: "Tây Nguyên bronze gong, bamboo flute, ambient percussion, warm strings"
+  music_volume: 0.10
+  sfx_style: "bronze gong swells, wind, clash impacts, crackling fire"
+  ducking_threshold_db: -4
+
+asset_generation:
+  scene_type: "three_toon"
+  image_prompt_prefix: "playful bean/chibi stylized 2D plum-inked Vietnamese folklore character illustration in warm painted 3D diorama world (matching Dam San sc005-toon), Tây Nguyên & folk tones, bronze-gold highlights, generous 16:9 negative space, "
+  image_negative_prompt: "photorealistic, neon purple AI gradient, modern clothing, watermark, busy clutter"
+  diagram_style: "cold-light archival evidence diagram: teal #38665E / #659C92 strokes and labels on dark basalt #1A1512"
+  consistency_anchors:
+    - "Myth 3D scenes use playful bean/chibi plum-inked NOINK characters inside VnMythThreeToonScene (1920x1080) with two-tone toon shading and InkPass before LensBlur"
+    - "Lighting worlds: day (morning vista), golden (epic dusk/battle), party (night ritual/torchlight), candy (whimsical folktale)"
+    - "Hybrid format alternates 3D-toon story acts with dark basalt #1A1512 evidence/archaeology cards accented in cold teal #659C92 or bronze #D49B38"
+
+quality_rules:
+  - "InkPass runs before LensBlur DOF so world outlines defocus with background geometry"
+  - "All 2D folklore character billboards, FX sprites, sky dome, and clouds live on NOINK layer (layer 3)"
+  - "Painted banners/plaques use unlit THREE.MeshBasicMaterial so side sun never dims Vietnamese text"
+  - "Use shared VnMythThreeToonScene and VnMythSubtitleBar from remotion-composer/src/channels/vn-myth"
+  - "Preserve legacy archival-diorama / cold-light evidence contrast when alternating myth scenes with archaeological/data cards"

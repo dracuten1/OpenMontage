@@ -10,7 +10,6 @@ from pathlib import Path
 from tools.base_tool import ToolResult
 from tools.graphics.threejs_world import ThreeJSWorld
 from tools.tool_registry import ToolRegistry
-from tools.video.hyperframes_compose import HyperFramesCompose
 from tools.video.video_compose import VideoCompose
 
 
@@ -123,7 +122,6 @@ def test_threejs_world_build_is_deterministic_and_editable(tmp_path):
             "world.json",
             "world-spec.js",
             "world-report.json",
-            "hyperframes.json",
         ):
             assert (workspace / filename).is_file()
         index = (workspace / "index.html").read_text(encoding="utf-8")
@@ -172,72 +170,3 @@ def test_blockout_tier_is_labeled_as_nonproduction():
     assert result.success
     assert result.data["report"]["quality_tier"] == "blockout"
     assert any("do not present" in warning.lower() for warning in result.data["report"]["warnings"])
-
-
-def test_hyperframes_render_existing_preserves_authored_entry(tmp_path, monkeypatch):
-    workspace = tmp_path / "world"
-    workspace.mkdir()
-    entry = workspace / "index.html"
-    entry.write_text("<main data-composition-id='world'></main>", encoding="utf-8")
-    tool = HyperFramesCompose()
-    monkeypatch.setattr(tool, "_runtime_check", lambda: {"runtime_available": True})
-    monkeypatch.setattr(tool, "_check", lambda inputs: ToolResult(success=True, data={"ok": True}))
-
-    def fake_run(args, *, cwd, timeout, check):
-        output = Path(args[args.index("--output") + 1])
-        output.parent.mkdir(parents=True, exist_ok=True)
-        output.write_bytes(b"rendered")
-        return subprocess.CompletedProcess(args, 0, "", "")
-
-    monkeypatch.setattr(tool, "_run_hf", fake_run)
-    output = tmp_path / "renders" / "final.mp4"
-    result = tool.execute(
-        {
-            "operation": "render_existing",
-            "workspace_path": str(workspace),
-            "output_path": str(output),
-            "quality": "draft",
-        }
-    )
-    assert result.success, result.error
-    assert result.data["authored_entry_preserved"] is True
-    assert entry.read_text(encoding="utf-8") == "<main data-composition-id='world'></main>"
-    assert output.is_file()
-
-
-def test_video_compose_routes_empty_cut_atelier_to_existing_workspace(tmp_path, monkeypatch):
-    captured = {}
-    output = tmp_path / "final.mp4"
-
-    def fake_hyperframes_execute(self, inputs):
-        captured.update(inputs)
-        Path(inputs["output_path"]).write_bytes(b"fake mp4")
-        return ToolResult(success=True, data={"output": inputs["output_path"]})
-
-    monkeypatch.setattr(VideoCompose, "_hyperframes_available", lambda self: True)
-    monkeypatch.setattr(HyperFramesCompose, "execute", fake_hyperframes_execute)
-    monkeypatch.setattr(
-        VideoCompose,
-        "_run_final_review",
-        lambda self, *args, **kwargs: {"status": "pass", "issues_found": []},
-    )
-
-    result = VideoCompose().execute(
-        {
-            "operation": "render",
-            "workspace_path": str(tmp_path / "world"),
-            "output_path": str(output),
-            "edit_decisions": {
-                "version": "1.0",
-                "cuts": [],
-                "render_runtime": "hyperframes",
-                "renderer_family": "bespoke",
-                "composition_mode": "atelier",
-                "bespoke": {"entry": "index.html"},
-            },
-        }
-    )
-    assert result.success, result.error
-    assert captured["operation"] == "render_existing"
-    assert captured["asset_manifest"] == {"version": "1.0", "assets": []}
-    assert captured["edit_decisions"]["cuts"] == []

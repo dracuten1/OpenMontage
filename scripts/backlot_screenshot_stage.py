@@ -158,8 +158,8 @@ def decision_log(pid: str) -> dict:
              "options_considered": [
                  {"option_id": "remotion", "label": "Remotion", "score": 0.85,
                   "reason": "spring typography for the title cards"},
-                 {"option_id": "hyperframes", "label": "HyperFrames", "score": 0.6,
-                  "reason": "GSAP-native motion", "rejected_because": "stock React stack fits better"}],
+                 {"option_id": "ffmpeg", "label": "FFmpeg", "score": 0.4,
+                  "reason": "concat only", "rejected_because": "no title card animation"}],
              "selected": "remotion", "reason": "Native title cards with spring physics.",
              "user_visible": True, "user_approved": True, "confidence": 0.85},
         ],

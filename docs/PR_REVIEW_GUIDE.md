@@ -260,13 +260,13 @@ mechanical validator.
 
 ### Composition Runtimes
 
-OpenMontage can compose with Remotion, HyperFrames, or FFmpeg. Runtime choices
+OpenMontage can compose with Remotion or FFmpeg. Runtime choices
 are user-visible production decisions.
 
 For render/composition PRs, check:
 
 - Does `video_compose` preserve explicit `render_runtime` routing?
-- Are Remotion, HyperFrames, and FFmpeg paths considered where relevant?
+- Are Remotion and FFmpeg paths considered where relevant?
 - Does the PR avoid silent runtime swaps?
 - Are runtime availability errors surfaced as blockers?
 - Are Node, FFmpeg, `npx`, and package requirements checked accurately?
@@ -377,7 +377,7 @@ Ask:
 
 - Does it preserve runtime choice in `edit_decisions.render_runtime`?
 - Does it avoid fallback without user-visible approval?
-- Are Remotion and HyperFrames contracts respected?
+- Are Remotion render contracts respected?
 - Are smoke tests or render probes included?
 - Does final output get validated with ffprobe/frame/audio checks where relevant?
 

@@ -327,7 +327,6 @@ class ToolRegistry:
           "composition_runtimes": {
             "ffmpeg": True,
             "remotion": True,
-            "hyperframes": True,
           },
           "capabilities": [
             {"capability": "video_generation", "configured": 10, "total": 16,
@@ -341,7 +340,7 @@ class ToolRegistry:
              ...
           ],
           "runtime_warnings": [
-             "hyperframes: npm package `hyperframes` not resolvable: ...",
+             "remotion: node_modules not installed in remotion-composer/",
              ...
           ],
         }
@@ -362,14 +361,6 @@ class ToolRegistry:
             info = vc.get_info()
             engines = info.get("render_engines") or {}
             comp_runtimes = {k: bool(v) for k, v in engines.items()}
-        # If hyperframes_compose is registered, surface its npm-resolve reasons
-        # explicitly — those are the "looks available but isn't" failures.
-        hf = self._tools.get("hyperframes_compose")
-        if hf is not None:
-            hf_info = hf.get_info()
-            rc = hf_info.get("hyperframes_runtime") or {}
-            for reason in rc.get("reasons") or []:
-                runtime_warnings.append(f"hyperframes: {reason}")
 
         # Capabilities rollup (configured/total + provider lists).
         # When a provider has multiple tools (e.g. seedance-fal and

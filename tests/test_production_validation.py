@@ -305,22 +305,7 @@ def test_all_renderer_branches_hit_pre_render_gate(tmp_path):
     assert not res_atelier.success
     assert "pre-render production validation gate failed" in res_atelier.error.lower()
 
-    # 2. HyperFrames branch
-    res_hf = tool.execute({
-        "operation": "render",
-        "output_path": str(out),
-        "validation_mode": "strict",
-        "edit_decisions": {
-            "render_runtime": "hyperframes",
-            "composition_mode": "atelier",
-            "bespoke": {"entry": "index.html"},
-            "cuts": [],
-        },
-    })
-    assert not res_hf.success
-    assert "pre-render production validation gate failed" in res_hf.error.lower()
-
-    # 3. Standard cut branch
+    # 2. Standard cut branch
     res_cut = tool.execute({
         "operation": "render",
         "output_path": str(out),

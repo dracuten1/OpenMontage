@@ -3,8 +3,8 @@
 These workspace-level owner preferences refine default proposal behavior while preserving full `decision_log` auditability and QC gates:
 
 1. **Default Render Runtime = `remotion` (Do Not Re-Ask):**
-   - Treat `render_runtime: "remotion"` as the owner's standing default unless the user explicitly asks for `hyperframes` or `ffmpeg`.
-   - Do **not** pause proposals to re-ask the user to choose between Remotion and HyperFrames. Still record `remotion`, `hyperframes`, and `ffmpeg` in `decision_log` (`render_runtime_selection`, noting owner standing default) so governance auditability stays intact.
+   - Treat `render_runtime: "remotion"` as the owner's standing default unless the user explicitly asks for `ffmpeg`.
+   - Do **not** pause proposals to re-ask the user to choose a runtime. Still record `remotion` and `ffmpeg` in `decision_log` (`render_runtime_selection`, noting owner standing default) so governance auditability stays intact.
 
 2. **Default Authoring Mode & Hybrid Visual Mix (News / Explainers):**
    - Default to **`atelier`** (bespoke project-local scenes in `remotion-composer/src/<slug>/`) for news and explainer work.
@@ -34,6 +34,7 @@ These workspace-level owner preferences refine default proposal behavior while p
 7. **Default Research Backend = Hybrid Gemini Web Search (`gemini_web_search`) + Mandatory Primary Verification:**
    - On an unlocked macOS desktop with Chrome, default to **`gemini_web_search`** (`tools/analysis/gemini_web_search.py` → `gemini.google.com/app` via Tier 1 `chrome_ax_helper.py`, falling back to Tier 2 `agy-browser` MCP then Tier 3 `agent-desktop`, rotating `Default` → `Profile 2` → `Profile 5` with `--prefer-copy-code`) for Google-grounded multi-source news & explainer discovery (~0 Antigravity tokens). Do **not** re-ask which search engine to use.
    - **Mandatory verification guardrail:** Never mark a Gemini Web summary alone as `PRIMARY_FETCHED` — always fetch and cross-verify exact figures, publication dates, and entity names on original publisher URLs via `web_url_read` (SearXNG MCP) or `curl -sL` before locking `artifacts/fact_whitelist.json`.
+   - **Official-issuer precedence & suspect-figure ban:** When primary verification shows an official issuer statement superseding initial press counts (e.g., `9` signatories vs press `8`) or exposes a mistranslated/unverified press figure, use the official statement, omit numbers from unreachable/SSL-failed pages, and add rejected suspect strings to `artifacts/fact_whitelist.json` `banned_strings`.
    - **Headless / quota fallback:** When Chrome GUI is unavailable (locked screen / headless cron) or all 3 profiles hit rate limits, fall back automatically to `searxng_web_search` + `web_url_read` (or 9Router `web_search` / native `search_web`).
 
 8. **YouTube Upload Defaults (Public Scheduled @ Next 6:30 PM + No Links in Description):**
@@ -45,3 +46,9 @@ These workspace-level owner preferences refine default proposal behavior while p
    - **Strict Order Alignment:** Whenever a scene presents numbered items, `FlowTimeline` cards, stat grids, or bar/comparison rows, both the **spoken narration** (`script.json`) and **visual cue activations** (`enterFrames` / `cueFrame`) MUST progress strictly in the visible display order (top-to-bottom, left-to-right, `1 → 2 → 3 → 4`). Never narrate or highlight item 4 before items 2–3, or chart rows out of vertical order.
    - **Complete Semantic Clauses (No Clipped Fragments):** Never use bare telegraphic noun fragments in narration (e.g., never *"45 robot bưu cục"*); every summary item or sentence must contain a clear subject + verb/action + impact so listeners immediately understand what happened and why it matters.
    - **Display vs. Spoken Parity & Phonetic Overrides:** Keep every whitelisted metric shown visually in `S*.tsx` aligned with `delivery_cues.provider_text` (never silently drop a visual percentage like `70%` from speech), respect channel `tts_lexicon.json` overrides (e.g., `CPTPP` → *"Hiệp định xi bi, ti ti bi"*; avoid repeating *"Hiệp định CPTPP"*), and break ambiguous Vietnamese consonant-number merges (`"chỉ 12%"` merges toward *"chín hai"* in VieNeu → use `"chỉ là 12%"` / `"chỉ còn 12%"`) before final render.
+   - **Legal Citation Exception:** For Vietnamese legal episodes, statutory codes (`Nghị định 174/2026/NĐ-CP`, `Điều 95`, `Khoản 2`, `Điểm a`) are exempt from spoken parity when shown on screen — follow **Rule 10** below.
+
+10. **Concise Spoken Legal Narration (Visual-Only Decree / Article / Clause Citations):**
+    - **Spoken narration (`script.json` & `delivery_cues.provider_text`):** Do NOT read verbose statutory chains (`"Theo Điểm a Khoản 1 Điều 95 Nghị định 174/2026/NĐ-CP..."`). Speak concisely for listeners: state the **effective date (`ngày áp dụng`)**, short **law name** when needed (*"theo Bộ luật Dân sự"*, *"theo quy định mới từ 01/07/2026"*), exact **penalties / compensation / prison ranges**, and practical rules/exceptions.
+    - **On-screen & Audit Artifacts (`S*.tsx`, `research_brief.md`, `fact_whitelist.json`, `DESCRIPTION.md`):** Keep full, exact statutory citations (`Số hiệu văn bản`, `Điều`, `Khoản`, `Điểm`, `ngày hiệu lực`) visible on screen (masthead kicker, statutory badges, evidence cards) and registered in `fact_whitelist.json` so legal audit and `fact_whitelist_gate.py` remain strictly verified.
+    - **Speech-Lock (`cueFrame`) Guardrail:** Bind `cueFrame(sectionId, phrase, fallback)` strictly to phrases actually spoken in `script.json` (dates, penalty numbers, action phrases) — never to visual-only article/clause labels.

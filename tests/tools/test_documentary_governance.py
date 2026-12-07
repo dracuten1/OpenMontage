@@ -110,15 +110,15 @@ def test_documentary_renderer_family_maps_to_remotion():
     assert VideoCompose._get_composition_id("documentary-montage") == "CinematicRenderer"
 
 
-def test_video_compose_surfaces_all_three_runtimes():
-    """Preflight must see remotion, hyperframes, and ffmpeg as separate engines."""
+def test_video_compose_surfaces_supported_runtimes():
+    """Preflight must report remotion and ffmpeg as separate engines."""
     import shutil
 
     info = VideoCompose().get_info()
     engines = info["render_engines"]
-    assert set(engines.keys()) == {"remotion", "hyperframes", "ffmpeg"}
+    assert set(engines.keys()) == {"remotion", "ffmpeg"}
     assert engines["ffmpeg"] is bool(shutil.which("ffmpeg"))
-    assert "hyperframes_note" in info
+    assert "remotion_note" in info
     assert "runtime_governance" in info
 
 
@@ -137,35 +137,6 @@ def test_video_compose_ffmpeg_engine_reflects_path_availability(monkeypatch):
     )
     info = VideoCompose().get_info()
     assert info["render_engines"]["ffmpeg"] is True
-
-
-def test_video_compose_blocks_silent_hyperframes_swap(tmp_path, monkeypatch):
-    """Governance: if render_runtime='hyperframes' is locked but runtime
-    is missing, the tool MUST return a structured blocker and NOT route to
-    Remotion or FFmpeg."""
-    monkeypatch.setattr(
-        VideoCompose, "_hyperframes_available", lambda self: False, raising=True
-    )
-    result = VideoCompose().execute(
-        {
-            "operation": "render",
-            "edit_decisions": {
-                "version": "1.0",
-                "renderer_family": "animation-first",
-                "render_runtime": "hyperframes",
-                "cuts": [
-                    {"id": "c1", "source": "x", "in_seconds": 0, "out_seconds": 2}
-                ],
-            },
-            "asset_manifest": {"assets": [{"id": "x", "path": "missing.png"}]},
-            "output_path": str(tmp_path / "out.mp4"),
-        }
-    )
-    assert not result.success
-    err = (result.error or "").lower()
-    assert "hyperframes" in err
-    # Error MUST mention it's a blocker, not silently pick a different engine.
-    assert ("blocker" in err) or ("not available" in err)
 
 
 def test_video_compose_rejects_unknown_render_runtime(tmp_path):

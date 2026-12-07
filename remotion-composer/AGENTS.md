@@ -4,7 +4,8 @@ Remotion React composition workspace (`1080x1920`, `30fps` TikTok 9:16 default; 
 
 ## Shared Primitives (Single Source of Truth)
 - `src/core/` — `EpisodeShell.tsx`, `SceneShell.tsx` (supports `mediaBackdrop` with `scrimStyle: "dark" | "bright-cinema" | "clean"`, `scale`, `transformOrigin`, `loopDurationInFrames`), `BrandBumper.tsx` (`BRAND_BUMPER_FRAMES = 90` default; `ky-chu-diem-tin` overrides to `45`, **outro-only**), `timingCues.ts`.
-- `src/channels/` — Channel themes (`ky-chu-diem-tin`, `ky-chu-phap-luat`, `vn-myth`, `registry.ts`).
+- `src/channels/` — Channel themes & helpers (`ky-chu-diem-tin`, `ky-chu-phap-luat`, `vn-myth` incl. `threeToon.tsx`, `toon-3d-lab`, `registry.ts`).
+- `src/three-toon/` — Shared 3D-toon VFX engine (`ThreeToonStage`, `InkPass` before `LensBlur`, `NOINK` layer `3`, unlit `MeshBasicMaterial` signs, R3F v8 `InkPass.prototype.dispose` cleanup; render macOS with `--gl=angle`).
 - `src/components/news/` — Re-exports bound to `ky-chu-diem-tin` (`HeroTitle`, `SourceBadge`, `SimulationBadge`, `ArchiveLabelBadge`, `CtaBand`, `COLORS`, `FONTS`, `MOTION`, `ensureFonts`; `AiBadge` is legacy-only — do NOT use in `ky-chu-diem-tin`).
 - `src/components/editorial/` & `src/components/charts/` — `EditorialMap`, `ArchivalSpotlight`, `FlowTimeline`, `ComparisonSplit`, `EditorialBarChart`, `EditorialLineChart`.
 

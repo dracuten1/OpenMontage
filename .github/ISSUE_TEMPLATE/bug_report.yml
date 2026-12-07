@@ -33,7 +33,7 @@ body:
     id: runtime
     attributes:
       label: Runtime / renderer
-      placeholder: e.g. remotion, hyperframes
+      placeholder: e.g. remotion, ffmpeg
     validations:
       required: false
   - type: textarea

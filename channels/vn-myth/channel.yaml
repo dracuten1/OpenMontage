@@ -11,7 +11,7 @@ canvas:
 
 theme:
   remotion_theme_id: vn-myth
-  style_playbook: ink-genome
+  style_playbook: vn-myth-3d-toon
   safe_zone_profile: youtube-16x9
 
 audio:
@@ -35,7 +35,7 @@ brand:
 
 pipeline:
   default_pipeline: animated-explainer
-  lane: myth-archival-diorama
+  lane: myth-3d-toon
   qc_gates:
     - bgm_gate
 

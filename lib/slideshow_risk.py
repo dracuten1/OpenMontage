@@ -35,11 +35,10 @@ def score_slideshow_risk(
         scenes: Scene list from scene_plan artifact.
         edit_decisions: Optional edit_decisions artifact for transition analysis.
         renderer_family: Optional renderer family for cinematic claim verification.
-        render_runtime: Optional render runtime (remotion/hyperframes/ffmpeg).
+        render_runtime: Optional render runtime (remotion/ffmpeg).
             Passed through so dimension scoring can reason about runtime-specific
             indicators when it's useful. Scoring logic is currently
-            runtime-neutral — a text-heavy HyperFrames composition is just as
-            slideshow-y as a text-heavy Remotion one — but the parameter is
+            runtime-neutral, but the parameter is
             part of the contract so callers record runtime alongside family.
 
     Returns:

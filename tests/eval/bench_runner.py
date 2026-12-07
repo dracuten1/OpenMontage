@@ -29,7 +29,7 @@ class BenchScenario:
     scenes: list[dict[str, Any]]
     edit_decisions: dict[str, Any] | None = None
     renderer_family: str | None = None
-    render_runtime: str | None = None  # remotion | hyperframes | ffmpeg (optional)
+    render_runtime: str | None = None  # remotion | ffmpeg (optional)
     delivery_promise: dict[str, Any] | None = None
     cuts: list[dict[str, Any]] = field(default_factory=list)
 

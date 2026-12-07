@@ -57,11 +57,11 @@ Any other BVH → match its skeleton (or write a retarget config). **Cap long cl
 ## Character variety — animate the USER's drawing (fixes "always the same character")
 Bundled characters are **demo-only**. In real use the character is whatever the user **supplies** — unique per video. For a "just make me a video" request with no drawing, **generate a fresh character** (image-gen: "a child's crayon drawing of a …" → PNG on plain light bg) and **auto-rig it** (Docker path) → a different character every time. **Never reuse a bundled char across videos**, or every output looks like the same mascot.
 
-## Compositing into HyperFrames (the second half — required for a real video)
-AnimatedDrawings only outputs the moving character. To make a *video* (background, balloons, music), composite in HyperFrames:
+## Compositing into Remotion (the second half — required for a real video)
+AnimatedDrawings only outputs the moving character. To make a *video* (background, balloons, music), composite in Remotion:
 - **Transparent output:** `view.CLEAR_COLOR: [0,0,0,0]` in the MVC config → transparent frames.
-- **A GIF FREEZES in a deterministic HyperFrames render.** Convert to **VP9 WebM w/ alpha**: `ffmpeg -i char.gif -c:v libvpx-vp9 -pix_fmt yuva420p char.webm`. (`ffprobe` misreports `yuv420p` — alpha is intact.)
-- **Video contract (the linter enforces — run `npm run check`):** `<video>` must be a **direct stage child with its own `id`**, NOT nested in a timed `<div>` (nesting **freezes** it); each clip needs its own `data-track-index`; fades need a trailing hard-kill `tl.set(el,{opacity:0})`.
+- **Avoid frozen GIFs:** Convert to **VP9 WebM w/ alpha**: `ffmpeg -i char.gif -c:v libvpx-vp9 -pix_fmt yuva420p char.webm`. (`ffprobe` misreports `yuv420p` — alpha is intact.)
+- Wrap sequences cleanly inside Remotion `<Sequence>` / `<OffthreadVideo>` components and pair with dialogue/caption overlays.
 - Text/**balloons** = HTML overlay divs with the full `ink-theater/assets/patrickhand.ttf` (see the ink-theater font gotcha).
 - **Pipeline-exempt:** `/animated-drawing` + `/ink-art` are creative entry points, not Rule-Zero pipelines — no `.yaml` manifest.
 
