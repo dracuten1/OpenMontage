@@ -1,26 +1,26 @@
 ---
 name: gemini-video-asset
-description: Generate short AI video B-roll and motion assets via Gemini Web (gemini.google.com) in the user's real Chrome profile using agent-desktop, and ingest them into OpenMontage news/explainer projects with proper aspect ratio, provenance, and Remotion disclosure wiring.
+description: Generate short AI video B-roll and motion assets via Gemini Web (gemini.google.com) in the user's real Chrome profile using agy-browser MCP (primary, with agent-desktop fallback/unblock), and ingest them into OpenMontage news/explainer projects with proper aspect ratio, provenance, and Remotion disclosure wiring.
 ---
 
-# Gemini Web Video Asset Generation (via `agent-desktop`)
+# Gemini Web Video Asset Generation (via `agy-browser` MCP, `agent-desktop` fallback)
 
-Use this skill when the user wants to generate **short video clips (`~10s`, `16:9`, `720p`) as B-roll or motion assets** using **Gemini Web** (`gemini.google.com/app`) in their real Google Chrome profile via `agent-desktop`.
+Use this skill when the user wants to generate **short video clips (`~10s`, `16:9`, `720p`) as B-roll or motion assets** using **Gemini Web** (`gemini.google.com/app`) in their real Google Chrome profile via **`agy-browser` MCP (`browser_*` tools)** — running in background tabs without stealing OS focus or triggering macOS Save sheets — with **`agent-desktop`** as Tier 3 fallback/unblock.
 
 **Why Gemini Web in Chrome instead of the native Gemini macOS app (`com.google.GeminiMacOS`):**
-- In the native macOS Gemini app, the generated video card's download control is a hover-only overlay not exposed to headless `agent-desktop` accessibility actions, and the app's local video cache (`~/Library/Caches/com.google.GeminiMacOS/.../Videos/`) is encrypted (`data`).
-- In **Google Chrome** (`gemini.google.com/app`), the `"Download video"` button is directly exposed in the accessibility tree (at `max_depth: 25`) and triggers macOS's native `save` sheet to save a clean `.mp4` to `~/Downloads/`.
+- In the native macOS Gemini app, the generated video card's download control is a hover-only overlay not exposed to headless accessibility actions, and the app's local video cache (`~/Library/Caches/com.google.GeminiMacOS/.../Videos/`) is encrypted (`data`).
+- In **Google Chrome** (`gemini.google.com/app`), `agy-browser` MCP can drive multiple signed-in profiles in background tabs and save the generated `.mp4` straight to `projects/<slug>/assets/video/` via `browser_download_media` without macOS `NSSavePanel` dialogs.
 
 **Provider Priority & Profile Fallback:**
-- **`gemini-video-asset` is the primary Browser AI Video B-Roll provider.** Try each signed-in Chrome profile from `Local State` first.
+- **`gemini-video-asset` is the primary Browser AI Video B-Roll provider.** Check `browser_list_profiles` (and `Local State` if falling back to `agent-desktop`) and try each signed-in Chrome profile first.
 - If a Chrome profile hits Gemini Web video quota/rate limits, fall back to the next signed-in Chrome profile.
 - Once all Chrome profiles' Gemini Web quotas are exhausted, fall back to **`google-flow-asset`** (`.agents/skills/google-flow-asset/SKILL.md`) across all Chrome profiles.
-- **Parallel Multi-Profile & Hybrid Gemini + Flow Strategy (2+ Clips):** When generating multiple short clips, run jobs concurrently instead of serially — open a second signed-in Chrome profile (`open -a "Google Chrome" --args --profile-directory="Profile 2" "https://gemini.google.com/app"`) OR run Gemini Web on one tab/profile while running **Google Flow** (`labs.google/fx/tools/flow`) on another tab/profile simultaneously.
-- **Fast Quota Detection:** After submitting a prompt, check the Chrome tab title in the snapshot. If it changes to `"Video Generation Limit Reached - Google Gemini"`, immediately switch to the next signed-in Chrome profile or fall back to `google-flow-asset` without waiting for a timeout.
+- **Parallel Multi-Profile & Hybrid Gemini + Flow Strategy (2+ Clips):** Run jobs concurrently in background tabs instead of serially — call `browser_open_tab` across two connected profiles (e.g., `tuyennguyenleminh` and `nguyenleminhtuyen99`) OR run Gemini Web on one profile/tab while running **Google Flow** (`labs.google/fx/tools/flow`) on another profile/tab simultaneously.
+- **Fast Quota Detection:** After submitting a prompt, inspect the tab title in `browser_snapshot`. If it changes to `"Video Generation Limit Reached - Google Gemini"`, immediately switch to the next signed-in Chrome profile or fall back to `google-flow-asset` without waiting for a timeout.
 
 **Scope guardrail — Assets only:**
 - Gemini video clips are **supporting visual assets** for scenes inside a larger OpenMontage composition (`SceneShell`, split panels, animated backdrops) — **never** treat a raw generated clip as a finished standalone video.
-- For news explainers (`archival-editorial`), generated clips supplement (never replace) verified real press photos/footage of actual people or events, and **must** carry an on-screen `MINH HỌA AI / <Concept>` disclosure badge.
+- For news explainers (`archival-editorial`), generated clips supplement (never replace) verified real press photos/footage of actual people or events, and **must** carry an on-screen `MINH HỌA AI / <Concept>` disclosure badge *(unless the active channel runbook explicitly disables `<AiBadge />` / `MINH HỌA AI` overlays — e.g. `ky-chu-diem-tin` v3.0 — in which case the channel runbook takes precedence)*.
 
 ---
 
@@ -28,12 +28,13 @@ Use this skill when the user wants to generate **short video clips (`~10s`, `16:
 
 | Requirement | Purpose | How to Check |
 |---|---|---|
-| `agent-desktop` MCP server | Native macOS accessibility-tree control of Google Chrome & Save sheet | `desktop_status` → `accessibility: "granted"` (`screen_recording` optional) |
-| Signed-in Chrome profile(s) | Holds the user's Google/Gemini subscription | Read `~/Library/Application Support/Google/Chrome/Local State` (`profile.info_cache`) |
+| `agy-browser` MCP server *(Tier 2 primary)* | Background-tab CDP control of connected Chrome profiles & direct media download | `browser_list_profiles` → lists `alias`, `email`, `allowFileAccess` |
+| `agent-desktop` MCP/CLI *(Tier 3 fallback/unblock)* | Fallback for unconnected profiles (e.g., `Profile 5`) or OS/Chrome UI dialogs | `desktop_status` → `accessibility: "granted"` |
+| Signed-in Chrome profile(s) | Holds the user's Google/Gemini subscription | `browser_list_profiles` or `~/Library/Application Support/Google/Chrome/Local State` |
 | `ffmpeg` / `ffprobe` | Inspect resolution/duration/fps and extract frames for Vision QA | `which ffprobe ffmpeg` |
 | Target OpenMontage project (optional) | Destination for ingested asset (`projects/<slug>/assets/video/`) | `ls projects/<slug>/` |
 
-> **Speed & Multi-Profile Rule:** Read `~/.gemini/config/skills/agent-desktop-web/SKILL.md` first — always scope `snapshot`/`find` by `window_id` when 2+ Chrome profiles are open, use `desktop_batch` / `agent-desktop find` instead of repeated full-tree `max_depth=30` dumps, and prefer `pbpaste` or AX `statictext` over `desktop_clipboard_get` on macOS Homebrew installs.
+> **3-Tier Rule & CAPTCHA Guardrail:** Read `~/.gemini/config/plugins/agy-browser-plugin/skills/agy-browser/SKILL.md`. Use `agy-browser` MCP first; only drop to `agent-desktop` if a profile isn't connected to `agy-browser` or an OS/Chrome dialog blocks the flow (call `browser_detach_debugger` first). **Never** bypass login walls, CAPTCHAs, or `"verify you are human"` gates — detach debugger, focus the tab, stop, and ask the user to verify manually.
 
 ---
 
@@ -48,56 +49,74 @@ Use this skill when the user wants to generate **short video clips (`~10s`, `16:
 
 ---
 
-## Step-by-Step Execution Workflow
+## Tier 1 Fast-Path CLI (`tools/media/gemini_video_gen.py`)
 
-### Step 1: Discover Chrome Profiles (Read-Only)
-
-Never guess Chrome profile directories. Inspect `Local State` first:
+When running inside OpenMontage with the `Agy Browser Bridge` Hub (`127.0.0.1:19222`) active, prefer the deterministic Python CLI first — it handles Neon `"Create video"` activation, background polling (zero LLM tokens), automatic profile quota rotation, `session_fetch` download, `ffmpeg` trim/mute (`s01_flow.mp4`), Remotion `public/<slug>/video/` staging, and 4-frame QA extraction in **1 command**:
 
 ```bash
-python3 -c "
-import json, os
-p = os.path.expanduser('~/Library/Application Support/Google/Chrome/Local State')
-data = json.load(open(p, encoding='utf-8'))
-for k, v in sorted(data.get('profile', {}).get('info_cache', {}).items()):
-    print(k, '|', v.get('name'), '|', v.get('user_name'))
-"
+PYTHONPATH=. .venv/bin/python tools/media/gemini_video_gen.py \
+  --project projects/<channel>/<slug> \
+  --prompt "<s01_motion_prompt>" \
+  --trim-start 1.2 --duration 5.0
 ```
 
-Confirm with the user which profile (`Default`, `Profile 1`, etc.) to use if multiple accounts are signed in.
+- **Fail-closed:** Exits `2` (`AUTH_OR_CAPTCHA_BLOCKED`) if a login wall or CAPTCHA appears (focuses the tab and stops; never bypasses).
+- **Mandatory Vision QA:** After exit `0`, inspect the returned `qa_frames` PNG/JPG paths via `read_file` before wiring into Remotion.
+- If the script returns a structured `step` error (e.g. Gemini UI selector changed), fall back to **Tier 2 (`agy-browser` MCP)** below.
 
-### Step 2: Launch Chrome & Open `gemini.google.com/app`
+---
 
-1. Call `desktop_launch(app="Google Chrome", activate=true)` (or pass `args=["--profile-directory=<Dir>", "https://gemini.google.com/app"]` if launching fresh).
-2. If Chrome is already running on the target profile, verify the toolbar profile button (`name="<ProfileName>"`) or `Google Account: ...` link in the page, then navigate cleanly:
-   ```bash
-   open -a "Google Chrome" "https://gemini.google.com/app"
-   ```
-3. Wait `3000ms` (`desktop_wait`), then snapshot Chrome with **`max_depth: 25`** (`desktop_snapshot(app="Google Chrome", compact=true, interactive_only=true, max_depth=25)`).
-   *(Important: Chromium's web DOM in Gemini exceeds the default `max_depth: 10`; always pass `max_depth: 25` so `"Enter a prompt for Gemini"`, `"Send message"`, and `"Download video"` appear.)*
+## Step-by-Step Execution Workflow (Tier 2 `agy-browser` MCP)
 
-### Step 3: Craft Prompt & Inject via `desktop_set_value`
+### Step 1: Discover Connected Chrome Profiles
+
+Call `browser_list_profiles()` first to inspect connected profiles (`alias`, `email`, `tabCount`). Confirm with the user which profile to use if multiple accounts are signed in.
+
+*(If the target profile — e.g., `Profile 5` — is not listed in `browser_list_profiles`, inspect `~/Library/Application Support/Google/Chrome/Local State` and jump to **Tier 3 Fallback (`agent-desktop`)** below.)*
+
+### Step 2: Open `gemini.google.com/app` in a Fresh Background Tab
+
+1. Call `browser_open_tab({ profile: "<alias>", url: "https://gemini.google.com/app", active: false })` (omit `reuseIfOpen` so each video generation gets a clean chat without hijacking OS focus).
+2. Wait briefly if needed, then call `browser_snapshot({ profile: "<alias>", tabId })` to inspect interactive refs (`e1`, `e2`, ...).
+3. In Gemini's Neon UI, ensure Video mode is active before submitting: click `"Upload & tools"` (`+`) → `"More tools"` → `"Create video"`, then confirm `"Deselect Videos"` and `"Aspect ratio, Landscape (16:9)"` appear in `browser_snapshot`.
+
+### Step 3: Craft Prompt & Submit via `browser_type`
 
 Author prompts with explicit `16:9` framing and documentary/editorial restraint:
 - **Do include:** `16:9`, concrete subject, multi-beat or camera trajectory (aerial tracking, slow push-in, locked telephoto), lighting (golden hour, natural daylight, overcast), `35mm film grain texture`, realistic architectural/documentary detail.
 - **Do exclude:** `no text, no subtitles, no logos, no watermarks, no neon glow, no glossy 3D plastic`.
 
-**Prompt injection & submission:**
-1. Locate `"Enter a prompt for Gemini"` (`textfield`) and inject the prompt via **`desktop_set_value(ref_id=..., value="<prompt>")`** (rather than `desktop_type`, which often fails Chromium post-action verification).
-2. Re-snapshot Chrome (`max_depth: 25`, `interactive_only: true`, `compact: true`) to find `"Send message"` (`button`) and `desktop_click` it.
+**Prompt submission:**
+1. Locate the Gemini prompt box ref in `browser_snapshot` and submit via `browser_type({ profile: "<alias>", tabId, ref, text: "<prompt>", pressEnter: true })`.
+2. If `pressEnter` did not submit, re-snapshot and click `"Send message"` with `browser_click`.
 
-### Step 4: Poll to Completion
+### Step 4: Poll to Completion & Check Quota
 
-1. Wait for `"Download video"` using `desktop_wait(app="Google Chrome", text="Download video", timeout=30000)`.
-2. If it times out after `30s`, snapshot Chrome (`max_depth: 25`, `interactive_only: true`, `compact: true`) to confirm `"Stop response"` is still active, then call `desktop_wait` again (generation typically takes `30–60s`).
-3. Generation is complete when `"Download video"` (`button`) appears.
+1. Call `browser_wait_for({ profile: "<alias>", tabId, text: "Download video", state: "present", timeoutMs: 120000 })`.
+2. Also check `browser_snapshot` if generation finishes early or errors: if the page title is `"Video Generation Limit Reached - Google Gemini"`, immediately switch to the next profile or fall back to `google-flow-asset`.
 
-### Step 5: Download via Native macOS Save Sheet
+### Step 5: Download Directly to Project Path & Detach
 
-1. `desktop_click` `"Download video"`.
-2. Wait `3000ms` (`desktop_wait`).
-3. Snapshot Chrome (`max_depth: 25`, `interactive_only: true`, `compact: true`) to detect macOS's native **`save` sheet** (`Where:`, `Save As:`, `Save`).
-4. `desktop_click` `"Save"` (`button`) and wait `3000ms`.
+1. Locate the `"Download video"` button `ref` in `browser_snapshot` and call:
+   ```json
+   browser_download_media({
+     "profile": "<alias>",
+     "tabId": <tabId>,
+     "triggerRef": "<ref>",
+     "outputPath": "projects/<project-id>/assets/video/<asset-slug>.mp4",
+     "timeoutMs": 120000
+   })
+   ```
+   *(Downloads through `chrome.downloads` and moves straight to `outputPath` — **no macOS Save sheet**.)*
+   - **Fast fallback if `triggerRef`/`triggerSelector` times out (hover-only button):** Extract `document.querySelector('video')?.currentSrc || document.querySelector('video')?.src` via `browser_evaluate` and call `browser_download_media({ profile, tabId, url, outputPath })` (`session_fetch` mode).
+2. Call `browser_detach_debugger({ profile: "<alias>", tabId })` when finished.
+
+### Tier 3 Fallback & Surgical Unblock (`agent-desktop`)
+
+Use `agent-desktop` (following `~/.gemini/config/skills/agent-desktop-web/SKILL.md`, scoped by `window_id`) ONLY if:
+- The target profile is not connected to `agy-browser` (e.g., `Profile 5`): launch/focus that profile, open `https://gemini.google.com/app`, snapshot with `max_depth: 25`, inject via `desktop_set_value` (never `desktop_type`), click `"Send message"`, wait for `"Download video"`, click it, and handle the macOS `save` sheet (`Where: Downloads` → `Save`).
+- A Chrome permission `alertdialog` or OS `save` sheet blocks `agy-browser`: call `browser_detach_debugger` first, click `"Allow"`/`"Save"` with `agent-desktop`, then resume.
+- **CAPTCHA / Login wall:** Call `browser_detach_debugger`, focus the tab (`browser_activate_tab({ focusWindow: true })`), stop immediately, and ask the user to sign in or complete verification manually.
 
 ### Step 6: Technical + Vision QA & Project Ingestion
 
@@ -114,13 +133,13 @@ Author prompts with explicit `16:9` framing and documentary/editorial restraint:
    - Copy/move to `projects/<project-id>/assets/video/<asset-slug>.mp4` (and `remotion-composer/public/<project-id>/video/<asset-slug>.mp4` if rendering with Remotion).
    - Strip audio if needed: `ffmpeg -y -i src.mp4 -c:v copy -an dst.mp4`.
    - Record provenance (`provider: "gemini_web"`, `chrome_profile`, `aspect_ratio: "16:9"`, `resolution: "1280x720"`, `duration_sec`, `prompt`) in `asset_manifest.json` / `provenance.json`.
-   - Render with `<OffthreadVideo muted />` and an explicit `MINH HỌA AI / <Concept>` badge.
+   - Render with `<OffthreadVideo muted />` and, unless overridden by the channel runbook, an explicit `MINH HỌA AI / <Concept>` badge.
 
 ---
 
 ## Common Pitfalls
 
-- **Using default `max_depth: 10` in `desktop_snapshot`:** Hides Gemini Web's inner prompt box, `"Send message"`, and `"Download video"` buttons. Always use `max_depth: 25`.
-- **Using `desktop_type` on `"Enter a prompt for Gemini"`:** Fails Chromium post-action verification. Always use `desktop_set_value`.
+- **Forgetting `browser_detach_debugger`:** Leaves Chrome's debugging infobar active (or blocks handoff to `agent-desktop` / the user); always detach when done.
+- **Attempting to bypass CAPTCHAs or login prompts:** Strictly prohibited — detach debugger, focus the tab, stop, and ask the user to complete verification manually.
+- **Tier 3 `agent-desktop` fallback pitfalls:** Always pass `max_depth: 25` to `desktop_snapshot` on Gemini Web, use `desktop_set_value` (never `desktop_type`), and handle the native macOS `save` sheet (`Save As:` / `Save`) when not using `browser_download_media`.
 - **Trying to download from the native Gemini macOS app:** The native app's video card lacks an accessible Download button in headless mode and encrypts its local cache. Always use Chrome (`gemini.google.com/app`).
-- **Missing the native Save sheet:** After clicking `"Download video"`, Chrome opens a macOS `save` sheet (`Save As:` / `Save`). Always wait `3000ms`, re-snapshot, and click `"Save"`.

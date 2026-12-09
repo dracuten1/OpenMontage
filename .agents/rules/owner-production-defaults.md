@@ -1,3 +1,8 @@
+---
+trigger: always_on
+description: "OpenMontage owner standing production defaults (remotion, atelier, hybrid visual mix, no Pixabay, flexible duration)."
+---
+
 # OpenMontage — Owner Standing Production Defaults
 
 These workspace-level owner preferences refine default proposal behavior while preserving full `decision_log` auditability and QC gates:
